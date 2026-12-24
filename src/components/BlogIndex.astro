@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import PostCard from './PostCard.astro';
+import { getCollection } from 'astro:content';
+import { t } from '../i18n/ui';
+import { S } from '../i18n/shell';
+const { lang } = Astro.props;
+const posts = (await getCollection('blog')).filter(p => p.id.startsWith(lang + '/')).sort((a,b)=>+b.data.date-+a.data.date);
+const cats = [...new Set(posts.map(p => p.data.category))];
+---
+<Base lang={lang} alt="blog/" active="blog" title={t(lang,'blog')} description={S(lang,'short')}>
+<header><h1>{t(lang,'blog')}</h1><p class="sub">{S(lang,'short')}</p></header>
+<div class="chips" id="bchips"><button class="chip on" data-filter="">{S(lang,'allPosts')}</button>{cats.map(c => <button class="chip" data-filter={c}>{c}</button>)}</div>
+<div class="grid" id="bgrid">{posts.map(p => <PostCard lang={lang} post={p} />)}</div>
+</Base>

@@ -1,0 +1,6 @@
+---
+import Base from '../layouts/Base.astro';
+import { S } from '../i18n/shell';
+const { lang, page } = Astro.props;
+---
+<Base lang={lang} alt={`${page}/`} title={S(lang,page)}><header><h1>{S(lang,page)}</h1></header><p class="sub">{S(lang,'placeholder')}</p></Base>

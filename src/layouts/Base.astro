@@ -1,0 +1,95 @@
+---
+import 'bootstrap/dist/css/bootstrap.min.css';
+import '../styles/proto.css';
+import icons from '../icons.json';
+import { getCollection } from 'astro:content';
+import { LOCALES, HREFLANG, NAMES } from '../i18n/config.mjs';
+import { t, path, SHORT } from '../i18n/ui';
+import { S } from '../i18n/shell';
+import { tools, groups, tl } from '../i18n/tools';
+
+import { asset, absAsset } from '../i18n/asset';
+const { lang, title, description, alt = '', active = '', noindex = false, image = '' } = Astro.props;
+const _m = alt.match(/^blog\/([^/]+)\/$/);
+const _ids = _m ? new Set((await getCollection('blog')).map(p => p.id)) : null;
+const LANGS = _m ? LOCALES.filter(l => _ids.has(l + '/' + _m[1])) : LOCALES;
+const ogImg = absAsset(image || '/img/logo-512.png', Astro.site);
+const I:any = icons.I, FILL:any = icons.FILL, FILL2:any = icons.FILL2, GI:any = icons.GI, GFILL:any = icons.GFILL, SH:any = icons.SH;
+const base = 'https://unificarpdf.com';
+const url = (l:string) => base + path(l, alt);
+const full = title ? `${title} | UnificarPDF` : `UnificarPDF - ${t(lang,'title')}`;
+const order = ['Organise','Optimise','Convert','Security','Tiny'];
+const gname = (g:string) => groups[g][lang] ?? groups[g].en;
+const closedByDefault = ['Optimise','Convert','Security','Tiny'];
+const activeGroup = tools.find(x => x.id === active)?.group;
+const posts = (await getCollection('blog')).filter(p => p.id.startsWith(lang + '/')).sort((a,b)=>+b.data.date-+a.data.date).slice(0,3);
+const icon = (k:string) => (active === k && (FILL[k] || FILL2[k])) ? (FILL[k] || FILL2[k]) : I[k];
+const uiData = { lang, home: path(lang), tools: tools.map(x => ({ id:x.id, n:tl(x,lang).n, d:tl(x,lang).d, href:path(lang,`tools/${x.id}/`) })), icons: Object.fromEntries(tools.map(x => [x.id, I[x.id]])), I: { search:I.search, back:I.back, star:I.star, starf:I.starf, display:I.display, sun:I.sun, moon:I.moon }, s: { nofav:S(lang,'nofav'), nohit:S(lang,'nohit'), fav:S(lang,'fav'), sys:S(lang,'sys'), light:S(lang,'light'), dark:S(lang,'dark'), themeLbl:S(lang,'themeLbl'), copied:S(lang,'copied'), work:S(lang,'work'), done:S(lang,'done'), only:S(lang,'only'), remove:S(lang,'remove'), totop:S(lang,'totop'), search:S(lang,'search'), try:S(lang,'try'), noai:S(lang,'noai'), trash:I.trash }, active };
+const chev = '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg>';
+const logoMark = '<img class="logo-mark" src="'+asset('/img/logo-96.webp')+'" srcset="'+asset('/img/logo-96.webp')+' 1x, '+asset('/img/logo-192.webp')+' 2x" width="32" height="32" alt="" decoding="async"><span>Unificar<b>PDF</b></span>';
+const footCols = [['merge','split','compress','rotate']];
+---
+<!doctype html>
+<html lang={HREFLANG[lang]}>
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{full}</title><meta name="description" content={description ?? t(lang,'desc')}>
+{noindex && <meta name="robots" content="noindex">}
+<link rel="canonical" href={url(lang)}>
+{LANGS.map(l => <link rel="alternate" hreflang={HREFLANG[l]} href={url(l)} />)}
+<link rel="alternate" hreflang="x-default" href={url('es')}>
+<meta property="og:title" content={full}><meta property="og:description" content={description ?? t(lang,'desc')}><meta property="og:type" content="website"><meta property="og:image" content={ogImg}><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content={ogImg}><meta property="og:url" content={url(lang)}><meta property="og:site_name" content="UnificarPDF">
+<meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)"><meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<link rel="icon" href={asset('/favicon.ico')} sizes="any"><link rel="icon" href={asset('/img/favicon-32x32.png')} type="image/png" sizes="32x32"><link rel="apple-touch-icon" href={asset('/img/apple-icon-180x180.png')}>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;900&display=swap">
+<script is:inline>try{var m=JSON.parse(localStorage.getItem('pd-theme'));if(m==='light'||m==='dark')document.documentElement.dataset.theme=m}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">{S(lang,'skip')}</a>
+<nav class="nb" aria-label="Top bar">
+<button class="nbtn" id="panel" aria-label="Sidebar" title={S(lang,'sidebar')}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+<button class="logo-btn" id="logo" aria-label="Sidebar" title={S(lang,'sidebar')} set:html={logoMark}></button>
+<button class="nbtn" id="sbtn" aria-label={S(lang,'search')} aria-expanded="false" set:html={I.search}></button>
+<div class="find"><input id="q" class="form-control" type="search" autocomplete="off" placeholder={S(lang,'search')} aria-label={S(lang,'search')}><div class="menu" id="hits" hidden></div></div>
+<div class="tools">
+<details class="dd"><summary class="nbtn" id="bfav" title={S(lang,'fav')} aria-label={S(lang,'fav')} set:html={I.star}></summary><div class="menu" id="mfav"><p>{S(lang,'nofav')}</p></div></details>
+<details class="dd"><summary class="nbtn" id="blang" title={t(lang,'lang')} aria-label={t(lang,'lang')}><Fragment set:html={I.lang} /><small>{SHORT[lang]}</small></summary><div class="menu" id="mlang">{LANGS.map(l => <a class={'side-link' + (l===lang?' on':'')} href={path(l, alt)} hreflang={HREFLANG[l]}>{NAMES[l]}</a>)}</div></details>
+<details class="dd"><summary class="nbtn" id="bdark" set:html={I.display}></summary><div class="menu" id="mtheme"></div></details>
+</div>
+</nav>
+<div class="app" id="app">
+<script is:inline>(function(){try{var a=document.getElementById('app'),n=document.querySelector('.nb'),sm=matchMedia('(max-width:720px)').matches,v=JSON.parse(localStorage.getItem('pd-side'));var open=!sm&&(v===null?!matchMedia('(max-width:1023px)').matches:v!==false);if(!open)a.classList.add('shut');if(open)n.classList.add('open')}catch(e){}})()</script>
+<div id="shade"></div>
+<aside id="side" aria-label={S(lang,'tools')}>
+<a class={'side-link' + (active==='home'?' on':'')} href={path(lang)} data-go="home" title={S(lang,'dash')}><Fragment set:html={icon('home')} /><span>{S(lang,'dash')}</span></a>
+<a class={'side-link' + (active==='blog'?' on':'')} href={path(lang,'blog/')} data-go="blog" title={t(lang,'blog')}><Fragment set:html={icon('blog')} /><span>{t(lang,'blog')}</span></a>
+{order.map(g => { const isOpen = !closedByDefault.includes(g) || g === activeGroup; const cur = g === activeGroup; return (
+<div class={'box' + (isOpen ? '' : ' closed')}>
+<button class={'grp' + (cur ? ' cur' : '')} data-grp={g} aria-expanded={isOpen} title={gname(g)}><b class="gi" set:html={cur && GFILL[g] ? GFILL[g] : GI[g]}></b><span>{gname(g)}</span><i set:html={chev}></i></button>
+<div class="items">{tools.filter(x => x.group === g).map(x => <a class={'side-link' + (active===x.id?' on':'')} href={path(lang,`tools/${x.id}/`)} data-go={x.id} title={tl(x,lang).n}><Fragment set:html={icon(x.id)} /><span>{tl(x,lang).n}</span></a>)}</div>
+</div>)})}
+<a class="side-link yt" href="https://www.youtube.com/" target="_blank" rel="noopener"><Fragment set:html={I.youtube} /><span>YouTube</span></a>
+</aside>
+<main id="main" tabindex="-1"><slot /></main>
+<footer id="foot">
+<div class="fcard"><div class="fhead"><a class="logo-btn" href={path(lang)} aria-label="UnificarPDF" set:html={logoMark}></a><p>{S(lang,'tagline')}</p></div>
+<div class="fgrid fcols">
+<div><h3>{S(lang,'tools')}</h3>{['merge','split','compress','rotate'].map(id => <a data-go={id} href={path(lang,`tools/${id}/`)}>{tl(tools.find(x=>x.id===id),lang).n}</a>)}</div>
+<div><h3>{S(lang,'guides')}</h3><a data-go="blog" href={path(lang,'blog/')}>{S(lang,'allGuides')}</a>{posts.map(p => <a data-go="post" href={path(lang,`blog/${p.id.split('/')[1]}/`)}>{p.data.title}</a>)}</div>
+<div><h3>{S(lang,'site')}</h3>{['about','contact','privacy','terms'].map(k => <a data-go={k} href={path(lang,`${k}/`)}>{S(lang,k)}</a>)}</div>
+<div><h3>{S(lang,'stay')}</h3><div class="fsoc"><a href="https://www.youtube.com/" target="_blank" rel="noopener" aria-label="YouTube" set:html={I.youtube}></a><a href="https://twitter.com/" target="_blank" rel="noopener" aria-label="X" set:html={SH.x}></a></div>
+<h3>{S(lang,'prefs')}</h3><span class="flab">{t(lang,'theme')}</span><div class="seg" id="fseg" role="group" aria-label={t(lang,'theme')}></div>
+<span class="flab">{t(lang,'lang')}</span><details class="dd" id="flang"><summary aria-label={t(lang,'lang')}><Fragment set:html={I.lang} /><span>{NAMES[lang]}</span></summary><div class="menu">{LANGS.map(l => <a class={'side-link' + (l===lang?' on':'')} href={path(l, alt)} hreflang={HREFLANG[l]}>{NAMES[l]}</a>)}</div></details></div>
+</div>
+<div class="fbig" aria-hidden="true"><svg viewBox="0 0 1000 138" preserveAspectRatio="none"><defs><linearGradient id="igr" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset=".25" stop-color="#fa7e1e"/><stop offset=".5" stop-color="#d62976"/><stop offset=".75" stop-color="#962fbf"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs><text x="0" y="146" textLength="1000" lengthAdjust="spacingAndGlyphs">UNIFICARPDF</text></svg></div></div>
+<div class="fend"><span>© 2026 unificarpdf.com. {t(lang,'rights')}</span><button id="totop">{S(lang,'totop')} ↑</button></div>
+</footer>
+</div>
+<button id="fab" type="button" hidden></button>
+<div id="tip" role="tooltip" hidden></div>
+<script is:inline set:html={`window.__U=${JSON.stringify(uiData)}`}></script>
+<script is:inline>if("serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})})</script>
+<script is:inline src="/app.js" defer></script>
+<script is:inline src="/tooltips.js" defer></script><script is:inline src="/footer-water.js" defer></script>
+</body></html>

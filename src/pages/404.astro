@@ -1,0 +1,6 @@
+---
+import Base from '../layouts/Base.astro';
+import { S } from '../i18n/shell';
+import { path } from '../i18n/ui';
+---
+<Base lang="es" title={S('es','nf')} noindex><header><h1>{S('es','nf')}</h1></header><p class="sub">{S('es','nfsub')}</p><p><a class="btn btn-primary" href={path('es')}>{S('es','dash')}</a></p></Base>

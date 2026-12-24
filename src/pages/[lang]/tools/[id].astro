@@ -1,0 +1,8 @@
+---
+import ToolPage from '../../../components/ToolPage.astro';
+import { tools } from '../../../i18n/tools';
+import { LOCALES, DEFAULT } from '../../../i18n/config.mjs';
+export const getStaticPaths = () => LOCALES.filter(l => l !== DEFAULT).flatMap(lang => tools.map(t => ({ params: { lang, id: t.id } })));
+const { lang, id } = Astro.params;
+---
+<ToolPage lang={lang} id={id} />

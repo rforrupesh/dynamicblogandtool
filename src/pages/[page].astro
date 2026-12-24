@@ -1,0 +1,6 @@
+---
+import InfoPage from '../components/InfoPage.astro';
+export const getStaticPaths = () => ['about','contact','privacy','terms'].map(page => ({ params: { page } }));
+const { page } = Astro.params;
+---
+<InfoPage lang="es" page={page} />

@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import PostCard from './PostCard.astro';
+import icons from '../icons.json';
+import { getCollection } from 'astro:content';
+import { t, path } from '../i18n/ui';
+import { S } from '../i18n/shell';
+import { tools, groups, tl } from '../i18n/tools';
+const { lang } = Astro.props; const I:any = icons.I;
+const posts = (await getCollection('blog')).filter(p => p.id.startsWith(lang + '/')).sort((a,b)=>+b.data.date-+a.data.date).slice(0,6);
+const order = ['Organise','Optimise','Convert','Security','Tiny'];
+const gname = (g:string) => groups[g][lang] ?? groups[g].en;
+---
+<Base lang={lang} active="home">
+<header class="hero"><h1>{t(lang,'h')}</h1><p class="sub">{t(lang,'sub')}</p>
+<form class="ai" id="ai"><span set:html={I.spark}></span><input id="aiq" autocomplete="off" aria-label="Ask AI" placeholder={S(lang,'aiph')}><button class="btn btn-primary" aria-label={S(lang,'send')} set:html={I.arrow}></button></form>
+<div class="reply" id="reply" role="status"></div></header>
+<div class="chips">{['All',...order].map(c => <button class={'chip' + (c==='All'?' on':'')} data-chip={c}>{c==='All' ? S(lang,'all') : gname(c)}</button>)}</div>
+<div class="grid">{tools.map(x => <div class="wrap" data-g={x.group}><a class="tool" href={path(lang,`tools/${x.id}/`)}><div class="tag" set:html={I[x.id]}></div><h3>{tl(x,lang).n}</h3><span class="d">{tl(x,lang).d}</span></a><button class="fav" data-fav={x.id} aria-label={S(lang,'fav')} aria-pressed="false" set:html={I.star}></button></div>)}</div>
+{posts.length > 0 && <>
+<div class="sechd"><h2>{t(lang,'fromBlog')}</h2><a class="more" href={path(lang,'blog/')}>{t(lang,'more')} <Fragment set:html={I.arrow} /></a></div>
+<div class="grid bgrid">{posts.map(p => <PostCard lang={lang} post={p} />)}</div></>}
+</Base>

@@ -1,0 +1,7 @@
+---
+import InfoPage from '../../components/InfoPage.astro';
+import { LOCALES, DEFAULT } from '../../i18n/config.mjs';
+export const getStaticPaths = () => LOCALES.filter(l => l !== DEFAULT).flatMap(lang => ['about','contact','privacy','terms'].map(page => ({ params: { lang, page } })));
+const { lang, page } = Astro.params;
+---
+<InfoPage lang={lang} page={page} />

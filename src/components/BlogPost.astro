@@ -1,0 +1,47 @@
+---
+import { asset } from '../i18n/asset';
+import Base from '../layouts/Base.astro';
+import PostCard from './PostCard.astro';
+import icons from '../icons.json';
+import { getCollection, render } from 'astro:content';
+import { t, path } from '../i18n/ui';
+import { S } from '../i18n/shell';
+import { HREFLANG } from '../i18n/config.mjs';
+import { tools, tl } from '../i18n/tools';
+const { lang, post } = Astro.props; const I:any = icons.I, SH:any = icons.SH;
+const slug = post.id.split('/')[1];
+const { Content, headings } = await render(post);
+const d = post.data;
+const loc = HREFLANG[lang];
+const day = (x:Date) => x.toLocaleDateString(loc, { day:'numeric', month:'short', year:'numeric', timeZone:'UTC' });
+const iso = (x:Date) => x.toISOString().slice(0,10);
+const plain = (h:string) => h.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+const mins = Math.max(1, Math.ceil(plain(post.body ?? '').split(' ').length / 200));
+const secs = (post.body ?? '').split(/^## /m).slice(1);
+const first = (s:string) => { const body = plain(s.split('\n').slice(1).join('\n')).replace(/[*_`]+/g,'').replace(/\[([^\]]*)\]\([^)]*\)/g,'$1'); const f = body.split(/(?<=[.!?:])\s/)[0] ?? ''; return f.length > 150 ? f.slice(0, f.lastIndexOf(' ',150)) + '…' : f.replace(/[.:]$/,'') + '.'; };
+const keys = secs.slice(0,3).map(first).filter(x => x.length > 2);
+const toc = headings.filter((h:any) => h.depth === 2);
+const hue = [...d.category].reduce((a,c)=>a+c.charCodeAt(0)*7,40)%360;
+const tool = tools.find(x => x.id === d.tool);
+const related = (await getCollection('blog')).filter(p => p.id.startsWith(lang+'/') && p.id !== post.id).sort((a,b)=>+b.data.date-+a.data.date).slice(0,3);
+const text = encodeURIComponent(d.title + ' - ' + d.description);
+const pageUrl = 'https://unificarpdf.com' + path(lang, `blog/${slug}/`);
+const ld = { '@context':'https://schema.org','@type':'Article',headline:d.title,description:d.description,datePublished:iso(d.date),dateModified:iso(d.updated),inLanguage:loc,author:{'@type':'Organization',name:'UnificarPDF'},publisher:{'@type':'Organization',name:'UnificarPDF'},mainEntityOfPage:pageUrl };
+---
+<Base lang={lang} image={d.thumbnail} alt={`blog/${slug}/`} active="blog" title={d.title} description={d.description}>
+<script type="application/ld+json" set:html={JSON.stringify(ld)}></script>
+<div class="sp" style={`--h:${hue}`}>
+<header class="sp-hero"><div class="sp-hd"><nav class="sp-cr" aria-label="Breadcrumb"><a href={path(lang)}>{t(lang,'home')}</a> / <a href={path(lang,'blog/')}>{t(lang,'blog')}</a> / <a href={path(lang,'blog/') + '?tag=' + encodeURIComponent(d.category)}>{d.category}</a></nav><h1>{d.title}</h1><p>{d.description}</p><small>{S(lang,'upd')} <time datetime={iso(d.updated)}>{day(d.updated)}</time> · {S(lang,'pub')} <time datetime={iso(d.date)}>{day(d.date)}</time> · {mins} {S(lang,'min')}</small></div>{d.thumbnail ? <div class="sp-img sp-photo"><img src={asset(d.thumbnail)} alt={d.title} width="1200" height="675" fetchpriority="high" /></div> : null}</header>
+<div class="sp-grid">
+<details class="sp-toc" open><summary>{S(lang,'toc')}</summary><ol>{toc.map((h:any) => <li><a href={'#'+h.slug} data-toc={h.slug}>{h.text}</a></li>)}</ol></details>
+<article class="sp-body">
+{keys.length > 0 && <div class="sp-key"><h2>{S(lang,'keys')}</h2><ul>{keys.map(k => <li>{k}</li>)}</ul></div>}
+<Content />
+{tool && <div><a class="btn btn-primary" href={path(lang,`tools/${tool.id}/`)}><Fragment set:html={I[tool.id]} /> {tl(tool,lang).n}</a></div>}
+<hr><div class="sp-meta"><span><i>{S(lang,'by')}</i><span class="avatar" aria-hidden="true">P</span><b>{S(lang,'author')}</b></span><span><i>{S(lang,'cat')}</i><a href={path(lang,'blog/') + '?tag=' + encodeURIComponent(d.category)}>{d.category}</a></span><span><i>{S(lang,'tags')}</i>{d.tags.map((x:string) => <a href={path(lang,'blog/') + '?tag=' + encodeURIComponent(x)}>#{x}</a>)}</span></div>
+</article>
+<div class="sp-share"><b>{S(lang,'share')}</b><div><a href={`https://wa.me/?text=${text}%20${encodeURIComponent(pageUrl)}`} target="_blank" rel="noopener" aria-label="WhatsApp" set:html={SH.wa}></a><a href={`https://twitter.com/intent/tweet?text=${text}&url=${encodeURIComponent(pageUrl)}`} target="_blank" rel="noopener" aria-label="X" set:html={SH.x}></a><button data-copy={pageUrl} aria-label={S(lang,'copy')} set:html={SH.link}></button></div></div>
+</div>
+{related.length > 0 && <section class="related"><h2>{S(lang,'related')}</h2><div class="grid">{related.map(p => <PostCard lang={lang} post={p} />)}</div></section>}
+</div>
+</Base>

@@ -1,0 +1,7 @@
+---
+import BlogIndex from '../../../components/BlogIndex.astro';
+import { LOCALES, DEFAULT } from '../../../i18n/config.mjs';
+export const getStaticPaths = () => LOCALES.filter(l => l !== DEFAULT).map(lang => ({ params: { lang } }));
+const { lang } = Astro.params;
+---
+<BlogIndex lang={lang} />
