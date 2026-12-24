@@ -109,3 +109,17 @@ const ai=$('#ai');if(ai)ai.addEventListener('submit',e=>{e.preventDefault();cons
  fab.onclick=()=>{say();scrollTo({top:0,behavior:'smooth'})};later();
  document.addEventListener('click',e=>{const b=e.target.closest('#fab,#totop');if(!b)return;b.classList.remove('go');void b.offsetWidth;b.classList.add('go');setTimeout(()=>b.classList.remove('go'),1200)},true)})();
 })();
+
+/* single post: highlight the table-of-contents entry of the section being read */
+(()=>{let wait=false;
+  const spy=()=>{wait=false;
+    const links=[...document.querySelectorAll('.sp-toc [data-toc]')];if(!links.length)return;
+    const line=(parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nav'))||60)+80;
+    let cur=links[0];
+    for(const a of links){const h=document.getElementById(a.dataset.toc);if(h&&h.getBoundingClientRect().top<=line)cur=a}
+    links.forEach(a=>{const on=a===cur;a.classList.toggle('on',on);on?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current')});
+  };
+  // capture: also catches scrolling inside an inner container
+  addEventListener('scroll',()=>{if(!wait){wait=true;requestAnimationFrame(spy)}},{capture:true,passive:true});
+  spy();
+})();

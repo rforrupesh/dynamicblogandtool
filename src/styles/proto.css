@@ -1250,3 +1250,9 @@ a.chip{text-decoration:none;display:inline-flex;align-items:center}
 .nf{text-align:center;padding:64px 16px}
 .nf-code{font-size:clamp(72px,18vw,150px);font-weight:800;line-height:1;margin:0;color:var(--acc)}
 .nf-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:24px}
+
+.sp-toc li::marker{color:var(--mute)}
+.sp-toc a.on{color:hsl(var(--h) 70% 40%);font-weight:700}
+.sp-toc li:has(a.on)::marker{color:hsl(var(--h) 70% 40%);font-weight:700}
+:root[data-theme=dark] .sp-toc a.on,:root[data-theme=dark] .sp-toc li:has(a.on)::marker{color:hsl(var(--h) 85% 72%)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .sp-toc a.on,:root:not([data-theme=light]) .sp-toc li:has(a.on)::marker{color:hsl(var(--h) 85% 72%)}}
