@@ -84,11 +84,11 @@ const footCols = [['merge','split','compress','rotate']];
 <footer id="foot">
 <div class="fcard"><div class="fhead"><a class="logo-btn" href={path(lang)} aria-label="UnificarPDF" set:html={logoMark}></a><p>{S(lang,'tagline')}</p></div>
 <div class="fgrid fcols">
-<div><h3>{S(lang,'tools')}</h3>{['merge','split','compress','rotate'].map(id => <a data-go={id} href={path(lang,`tools/${id}/`)}>{tl(tools.find(x=>x.id===id),lang).n}</a>)}</div>
-<div><h3>{S(lang,'guides')}</h3><a data-go="blog" href={path(lang,'blog/')}>{S(lang,'allGuides')}</a>{posts.map(p => <a data-go="post" href={path(lang,`blog/${p.id.split('/')[1]}/`)}>{p.data.title}</a>)}</div>
-<div><h3>{S(lang,'site')}</h3>{['about','contact','privacy','terms'].map(k => <a data-go={k} href={path(lang,`${k}/`)}>{S(lang,k)}</a>)}</div>
-<div><h3>{S(lang,'stay')}</h3><div class="fsoc"><a href="https://www.youtube.com/" target="_blank" rel="noopener" aria-label="YouTube" set:html={I.youtube}></a><a href="https://twitter.com/" target="_blank" rel="noopener" aria-label="X" set:html={SH.x}></a></div>
-<h3>{S(lang,'prefs')}</h3><span class="flab">{t(lang,'theme')}</span><div class="seg" id="fseg" role="group" aria-label={t(lang,'theme')}></div>
+<div><h2>{S(lang,'tools')}</h2>{['merge','split','compress','rotate'].map(id => <a data-go={id} href={path(lang,`tools/${id}/`)}>{tl(tools.find(x=>x.id===id),lang).n}</a>)}</div>
+<div><h2>{S(lang,'guides')}</h2><a data-go="blog" href={path(lang,'blog/')}>{S(lang,'allGuides')}</a>{posts.map(p => <a data-go="post" href={path(lang,`blog/${p.id.split('/')[1]}/`)}>{p.data.title}</a>)}</div>
+<div><h2>{S(lang,'site')}</h2>{['about','contact','privacy','terms'].map(k => <a data-go={k} href={path(lang,`${k}/`)}>{S(lang,k)}</a>)}</div>
+<div><h2>{S(lang,'stay')}</h2><div class="fsoc"><a href="https://www.youtube.com/" target="_blank" rel="noopener" aria-label="YouTube" set:html={I.youtube}></a><a href="https://twitter.com/" target="_blank" rel="noopener" aria-label="X" set:html={SH.x}></a></div>
+<h2>{S(lang,'prefs')}</h2><span class="flab">{t(lang,'theme')}</span><div class="seg" id="fseg" role="group" aria-label={t(lang,'theme')}></div>
 <span class="flab">{t(lang,'lang')}</span><details class="dd" id="flang"><summary aria-label={t(lang,'lang')}><Fragment set:html={I.lang} /><span>{NAMES[lang]}</span></summary><div class="menu">{LANGS.map(l => <a class={'side-link' + (l===lang?' on':'')} href={path(l, altFor(l))} hreflang={HREFLANG[l]}>{NAMES[l]}</a>)}</div></details></div>
 </div>
 <div class="fbig" aria-hidden="true"><svg viewBox="0 0 1000 138" preserveAspectRatio="none"><defs><linearGradient id="igr" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset=".25" stop-color="#fa7e1e"/><stop offset=".5" stop-color="#d62976"/><stop offset=".75" stop-color="#962fbf"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs><text x="0" y="146" textLength="1000" lengthAdjust="spacingAndGlyphs">UNIFICARPDF</text></svg></div></div>

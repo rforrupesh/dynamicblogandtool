@@ -12,5 +12,5 @@ const posts = (await allPosts()).filter(p => p.id.startsWith(lang + '/')).sort((
 <Base lang={lang} alt="blog/" active="blog" title={t(lang,'blog')} description={S(lang,'short')}>
 <header><h1>{t(lang,'blog')}</h1><p class="sub">{S(lang,'short')}</p></header>
 <CatChips lang={lang} />
-<div class="grid" id="bgrid">{posts.map(p => <PostCard lang={lang} post={p} />)}</div>
+<div class="grid" id="bgrid">{posts.map(p => <PostCard level="h2" lang={lang} post={p} />)}</div>
 </Base>

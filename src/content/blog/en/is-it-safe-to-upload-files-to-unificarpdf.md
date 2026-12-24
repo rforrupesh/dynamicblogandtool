@@ -7,7 +7,6 @@ tool: merge
 thumbnail: /img/blog/is-it-safe-to-upload-files-to-unificarpdf.webp
 cat: brand
 tags: [privacy, security]
-author: rahul
 ---
 > If you are wondering whether UniFicarPDF is safe or not, the answer is yes, it is safe. Your files are not uploaded to our servers. They are processed directly on your local device. So, whether you are using UniFicarPDF for merging, splitting, or editing PDF files, your documents stay on your device.
 

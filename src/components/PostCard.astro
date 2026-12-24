@@ -2,7 +2,7 @@
 import { asset } from '../i18n/asset';
 import icons from '../icons.json';
 import { path } from '../i18n/ui';
-const { lang, post, short = true } = Astro.props;
-const I:any = icons.I; const slug = post.id.split('/')[1];
+const { lang, post, short = true, level = 'h3' } = Astro.props;
+const I:any = icons.I; const H:any = level; const slug = post.id.split('/')[1];
 ---
-<a class="tool post" href={path(lang,`blog/${slug}/`)} data-cat={post.data.category} data-tags={post.data.tags.join(',')}>{post.data.thumbnail ? <div class="thumb"><img src={asset(post.data.thumbnail)} alt="" loading="lazy" decoding="async" width="640" height="360" /></div> : null}<span class="d">{post.data.category}</span><h3>{post.data.title}</h3>{short && <span class="d">{post.data.description}</span>}</a>
+<a class="tool post" href={path(lang,`blog/${slug}/`)} data-cat={post.data.category} data-tags={post.data.tags.join(',')}>{post.data.thumbnail ? <div class="thumb"><img src={asset(post.data.thumbnail)} alt="" loading="lazy" decoding="async" width="640" height="360" /></div> : null}<span class="d">{post.data.category}</span><H>{post.data.title}</H>{short && <span class="d">{post.data.description}</span>}</a>

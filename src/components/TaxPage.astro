@@ -16,5 +16,5 @@ const word = kind === 'category' ? WORD[lang].cat : WORD[lang].tag;
   ? <header><h1>{label}</h1></header>
   : <header><p class="sub"><a href={path(lang,'blog/')}>{t(lang,'blog')}</a> / {word}</p><h1>#{label}</h1></header>}
 {kind === 'category' && <CatChips lang={lang} active={key} />}
-<div class={kind === 'category' ? 'grid' : 'grid tax'} id="bgrid">{posts.map(p => <PostCard lang={lang} post={p} />)}</div>
+<div class={kind === 'category' ? 'grid' : 'grid tax'} id="bgrid">{posts.map(p => <PostCard level="h2" lang={lang} post={p} />)}</div>
 </Base>

@@ -17,7 +17,7 @@ const gname = (g:string) => groups[g][lang] ?? groups[g].en;
 <form class="ai" id="ai"><span set:html={I.spark}></span><input id="aiq" autocomplete="off" aria-label="Ask AI" placeholder={S(lang,'aiph')}><button class="btn btn-primary" aria-label={S(lang,'send')} set:html={I.arrow}></button></form>
 <div class="reply" id="reply" role="status"></div></header>
 <div class="chips">{['All',...order].map(c => <button class={'chip' + (c==='All'?' on':'')} data-chip={c}>{c==='All' ? S(lang,'all') : gname(c)}</button>)}</div>
-<div class="grid">{tools.map(x => <div class="wrap" data-g={x.group}><a class="tool" href={path(lang,`tools/${x.id}/`)}><div class="tag" set:html={I[x.id]}></div><h3>{tl(x,lang).n}</h3><span class="d">{tl(x,lang).d}</span></a><button class="fav" data-fav={x.id} aria-label={S(lang,'fav')} aria-pressed="false" set:html={I.star}></button></div>)}</div>
+<div class="grid">{tools.map(x => <div class="wrap" data-g={x.group}><a class="tool" href={path(lang,`tools/${x.id}/`)}><div class="tag" set:html={I[x.id]}></div><h2>{tl(x,lang).n}</h2><span class="d">{tl(x,lang).d}</span></a><button class="fav" data-fav={x.id} aria-label={S(lang,'fav')} aria-pressed="false" set:html={I.star}></button></div>)}</div>
 {posts.length > 0 && <>
 <div class="sechd"><h2>{t(lang,'fromBlog')}</h2><a class="more" href={path(lang,'blog/')}>{t(lang,'more')} <Fragment set:html={I.arrow} /></a></div>
 <div class="grid bgrid">{posts.map(p => <PostCard lang={lang} post={p} />)}</div></>}

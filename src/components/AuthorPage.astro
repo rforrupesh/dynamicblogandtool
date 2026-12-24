@@ -14,5 +14,5 @@ const ld = { '@context':'https://schema.org', '@type':'ProfilePage', url, mainEn
 <Base lang={lang} alt={`author/${author}/`} active="blog" title={name} description={bio}>
 <script type="application/ld+json" set:html={JSON.stringify(ld).replace(/</g,'\\u003c')}></script>
 <header><nav aria-label="Breadcrumb"><a href={path(lang)}>{t(lang,'home')}</a> / <a href={path(lang,'blog/')}>{t(lang,'blog')}</a></nav><h1>{name}</h1><p class="sub">{bio}</p></header>
-<div class="grid">{posts.map(p => <PostCard lang={lang} post={p} />)}</div>
+<div class="grid">{posts.map(p => <PostCard level="h2" lang={lang} post={p} />)}</div>
 </Base>
