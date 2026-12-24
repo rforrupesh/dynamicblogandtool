@@ -13,13 +13,18 @@ import { asset, absAsset } from '../i18n/asset';
 const { lang, title, description, alt = '', active = '', noindex = false, image = '' } = Astro.props;
 const _m = alt.match(/^blog\/([^/]+)\/$/), _t = alt.match(/^(category|tags)\/([^/]+)\/$/);
 const _all = (_m || _t) ? await allPosts() : [];
-const LANGS = _m ? LOCALES.filter(l => _all.some(p => p.id === l + '/' + _m[1]))
+// translations share a `key` (the Spanish file name); each language has its own slug
+const keyOf = (p:any) => p.data.key ?? p.id.split('/')[1];
+const _cur = _m ? _all.find(p => p.id === lang + '/' + _m[1]) : undefined;
+const trans = (l:string) => _cur && _all.find(p => p.id.startsWith(l + '/') && keyOf(p) === keyOf(_cur));
+const altFor = (l:string) => { const p = _m && trans(l); return p ? `blog/${p.id.split('/')[1]}/` : alt; };
+const LANGS = _m ? LOCALES.filter(l => trans(l))
   : _t ? LOCALES.filter(l => _all.some(p => p.id.startsWith(l + '/') && (_t[1] === 'category' ? p.data.cat === _t[2] : p.data.tags.includes(_t[2]))))
   : LOCALES;
 const ogImg = absAsset(image || '/img/logo-512.png', Astro.site);
 const I:any = icons.I, FILL:any = icons.FILL, FILL2:any = icons.FILL2, GI:any = icons.GI, GFILL:any = icons.GFILL, SH:any = icons.SH;
 const origin = (Astro.site ? Astro.site.origin : 'https://unificarpdf.com');
-const url = (l:string) => origin + path(l, alt);
+const url = (l:string) => origin + path(l, altFor(l));
 const full = title ? `${title} | UnificarPDF` : `UnificarPDF - ${t(lang,'title')}`;
 const order = ['Organise','Optimise','Convert','Security','Tiny'];
 const gname = (g:string) => groups[g][lang] ?? groups[g].en;
@@ -41,7 +46,7 @@ const footCols = [['merge','split','compress','rotate']];
 <script is:inline set:html={`window.__B=${JSON.stringify(asset('/'))};window.__u=function(p){return window.__B+p}`}></script>
 <link rel="canonical" href={url(lang)}>
 {LANGS.map(l => <link rel="alternate" hreflang={HREFLANG[l]} href={url(l)} />)}
-<link rel="alternate" hreflang="x-default" href={url('es')}>
+{LANGS.includes('es') && <link rel="alternate" hreflang="x-default" href={url('es')}>}
 <meta property="og:title" content={full}><meta property="og:description" content={description ?? t(lang,'desc')}><meta property="og:type" content="website"><meta property="og:image" content={ogImg}><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content={ogImg}><meta property="og:url" content={url(lang)}><meta property="og:site_name" content="UnificarPDF">
 <meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)"><meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <link rel="icon" href={asset('/favicon.ico')} sizes="any"><link rel="icon" href={asset('/img/favicon-32x32.png')} type="image/png" sizes="32x32"><link rel="apple-touch-icon" href={asset('/img/apple-icon-180x180.png')}>
@@ -58,7 +63,7 @@ const footCols = [['merge','split','compress','rotate']];
 <div class="find"><input id="q" class="form-control" type="search" autocomplete="off" placeholder={S(lang,'search')} aria-label={S(lang,'search')}><div class="menu" id="hits" hidden></div></div>
 <div class="tools">
 <details class="dd"><summary class="nbtn" id="bfav" title={S(lang,'fav')} aria-label={S(lang,'fav')} set:html={I.star}></summary><div class="menu" id="mfav"><p>{S(lang,'nofav')}</p></div></details>
-<details class="dd"><summary class="nbtn" id="blang" title={t(lang,'lang')} aria-label={t(lang,'lang')}><Fragment set:html={I.lang} /><small>{SHORT[lang]}</small></summary><div class="menu" id="mlang">{LANGS.map(l => <a class={'side-link' + (l===lang?' on':'')} href={path(l, alt)} hreflang={HREFLANG[l]}>{NAMES[l]}</a>)}</div></details>
+<details class="dd"><summary class="nbtn" id="blang" title={t(lang,'lang')} aria-label={t(lang,'lang')}><Fragment set:html={I.lang} /><small>{SHORT[lang]}</small></summary><div class="menu" id="mlang">{LANGS.map(l => <a class={'side-link' + (l===lang?' on':'')} href={path(l, altFor(l))} hreflang={HREFLANG[l]}>{NAMES[l]}</a>)}</div></details>
 <details class="dd"><summary class="nbtn" id="bdark" set:html={I.display}></summary><div class="menu" id="mtheme"></div></details>
 </div>
 </nav>
@@ -84,7 +89,7 @@ const footCols = [['merge','split','compress','rotate']];
 <div><h3>{S(lang,'site')}</h3>{['about','contact','privacy','terms'].map(k => <a data-go={k} href={path(lang,`${k}/`)}>{S(lang,k)}</a>)}</div>
 <div><h3>{S(lang,'stay')}</h3><div class="fsoc"><a href="https://www.youtube.com/" target="_blank" rel="noopener" aria-label="YouTube" set:html={I.youtube}></a><a href="https://twitter.com/" target="_blank" rel="noopener" aria-label="X" set:html={SH.x}></a></div>
 <h3>{S(lang,'prefs')}</h3><span class="flab">{t(lang,'theme')}</span><div class="seg" id="fseg" role="group" aria-label={t(lang,'theme')}></div>
-<span class="flab">{t(lang,'lang')}</span><details class="dd" id="flang"><summary aria-label={t(lang,'lang')}><Fragment set:html={I.lang} /><span>{NAMES[lang]}</span></summary><div class="menu">{LANGS.map(l => <a class={'side-link' + (l===lang?' on':'')} href={path(l, alt)} hreflang={HREFLANG[l]}>{NAMES[l]}</a>)}</div></details></div>
+<span class="flab">{t(lang,'lang')}</span><details class="dd" id="flang"><summary aria-label={t(lang,'lang')}><Fragment set:html={I.lang} /><span>{NAMES[lang]}</span></summary><div class="menu">{LANGS.map(l => <a class={'side-link' + (l===lang?' on':'')} href={path(l, altFor(l))} hreflang={HREFLANG[l]}>{NAMES[l]}</a>)}</div></details></div>
 </div>
 <div class="fbig" aria-hidden="true"><svg viewBox="0 0 1000 138" preserveAspectRatio="none"><defs><linearGradient id="igr" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset=".25" stop-color="#fa7e1e"/><stop offset=".5" stop-color="#d62976"/><stop offset=".75" stop-color="#962fbf"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs><text x="0" y="146" textLength="1000" lengthAdjust="spacingAndGlyphs">UNIFICARPDF</text></svg></div></div>
 <div class="fend"><span>© 2026 unificarpdf.com. {t(lang,'rights')}</span><button id="totop">{S(lang,'totop')} ↑</button></div>
