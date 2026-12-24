@@ -3,7 +3,7 @@ import { pd } from '../i18n/postdates';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import '../styles/proto.css';
 import icons from '../icons.json';
-import { getCollection } from 'astro:content';
+import { allPosts } from '../i18n/posts';
 import { LOCALES, HREFLANG, NAMES } from '../i18n/config.mjs';
 import { t, path, SHORT } from '../i18n/ui';
 import { S } from '../i18n/shell';
@@ -12,7 +12,7 @@ import { tools, groups, tl } from '../i18n/tools';
 import { asset, absAsset } from '../i18n/asset';
 const { lang, title, description, alt = '', active = '', noindex = false, image = '' } = Astro.props;
 const _m = alt.match(/^blog\/([^/]+)\/$/), _t = alt.match(/^(category|tags)\/([^/]+)\/$/);
-const _all = (_m || _t) ? await getCollection('blog') : [];
+const _all = (_m || _t) ? await allPosts() : [];
 const LANGS = _m ? LOCALES.filter(l => _all.some(p => p.id === l + '/' + _m[1]))
   : _t ? LOCALES.filter(l => _all.some(p => p.id.startsWith(l + '/') && (_t[1] === 'category' ? p.data.cat === _t[2] : p.data.tags.includes(_t[2]))))
   : LOCALES;
@@ -25,7 +25,7 @@ const order = ['Organise','Optimise','Convert','Security','Tiny'];
 const gname = (g:string) => groups[g][lang] ?? groups[g].en;
 const closedByDefault = ['Optimise','Convert','Security','Tiny'];
 const activeGroup = tools.find(x => x.id === active)?.group;
-const posts = (await getCollection('blog')).filter(p => p.id.startsWith(lang + '/')).sort((a,b)=>+pd(b).date-+pd(a).date).slice(0,3);
+const posts = (await allPosts()).filter(p => p.id.startsWith(lang + '/')).sort((a,b)=>+pd(b).date-+pd(a).date).slice(0,3);
 const icon = (k:string) => (active === k && (FILL[k] || FILL2[k])) ? (FILL[k] || FILL2[k]) : I[k];
 const uiData = { lang, home: path(lang), tools: tools.map(x => ({ id:x.id, n:tl(x,lang).n, d:tl(x,lang).d, href:path(lang,`tools/${x.id}/`) })), icons: Object.fromEntries(tools.map(x => [x.id, I[x.id]])), I: { search:I.search, back:I.back, star:I.star, starf:I.starf, display:I.display, sun:I.sun, moon:I.moon }, s: { nofav:S(lang,'nofav'), nohit:S(lang,'nohit'), fav:S(lang,'fav'), sys:S(lang,'sys'), light:S(lang,'light'), dark:S(lang,'dark'), themeLbl:S(lang,'themeLbl'), copied:S(lang,'copied'), work:S(lang,'work'), done:S(lang,'done'), only:S(lang,'only'), remove:S(lang,'remove'), totop:S(lang,'totop'), search:S(lang,'search'), try:S(lang,'try'), noai:S(lang,'noai'), trash:I.trash }, active };
 const chev = '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg>';

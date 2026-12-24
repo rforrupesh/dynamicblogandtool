@@ -5,7 +5,8 @@ import { asset } from '../i18n/asset';
 import Base from '../layouts/Base.astro';
 import PostCard from './PostCard.astro';
 import icons from '../icons.json';
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
+import { allPosts } from '../i18n/posts';
 import { t, path } from '../i18n/ui';
 import { S } from '../i18n/shell';
 import { HREFLANG } from '../i18n/config.mjs';
@@ -21,7 +22,7 @@ const plain = (h:string) => h.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim()
 const mins = Math.max(1, Math.ceil(plain(post.body ?? '').split(' ').length / 200));
 const secs = (post.body ?? '').split(/^## /m).slice(1);
 const first = (s:string) => { const body = plain(s.split('\n').slice(1).join('\n')).replace(/[*_`]+/g,'').replace(/\[([^\]]*)\]\([^)]*\)/g,'$1'); const f = body.split(/(?<=[.!?:])\s/)[0] ?? ''; return f.length > 150 ? f.slice(0, f.lastIndexOf(' ',150)) + '…' : f.replace(/[.:]$/,'') + '.'; };
-const keys = secs.slice(0,3).map(first).filter(x => x.length > 2);
+const keys = (d.takeaways?.length ? d.takeaways : secs.slice(0,3).map(first)).filter((x:string) => x.length > 2);
 const toc = headings.filter((h:any) => h.depth === 2);
 let hue = [...d.category].reduce((a,c)=>a+c.charCodeAt(0)*7,40)%360, sat = 55;
 // hero colour comes from the post image: most common saturated hue (build time, no runtime cost)
@@ -41,7 +42,7 @@ if (d.thumbnail && !/^https?:/.test(d.thumbnail)) {
   } catch {}
 }
 const tool = tools.find(x => x.id === d.tool);
-const related = (await getCollection('blog')).filter(p => p.id.startsWith(lang+'/') && p.id !== post.id).sort((a,b)=>+pd(b).date-+pd(a).date).slice(0,3);
+const related = (await allPosts()).filter(p => p.id.startsWith(lang+'/') && p.id !== post.id).sort((a,b)=>+pd(b).date-+pd(a).date).slice(0,3);
 const text = encodeURIComponent(d.title + ' - ' + d.description);
 const pageUrl = (Astro.site ? Astro.site.origin : 'https://unificarpdf.com') + path(lang, `blog/${slug}/`);
 const ld = { '@context':'https://schema.org','@type':'Article',headline:d.title,description:d.description,datePublished:iso(pd(post).date),dateModified:iso(pd(post).updated),inLanguage:loc,author:{'@type':'Organization',name:'UnificarPDF'},publisher:{'@type':'Organization',name:'UnificarPDF'},mainEntityOfPage:pageUrl };

@@ -1,8 +1,8 @@
 ---
 import TaxPage from '../../components/TaxPage.astro';
-import { getCollection } from 'astro:content';
+import { allPosts } from '../../i18n/posts';
 export async function getStaticPaths() {
-  const keys = new Set((await getCollection('blog')).filter(p => p.id.startsWith('es/')).flatMap(p => [p.data.cat]));
+  const keys = new Set((await allPosts()).filter(p => p.id.startsWith('es/')).flatMap(p => [p.data.cat]));
   return [...keys].map(key => ({ params: { key } }));
 }
 const { key } = Astro.params;

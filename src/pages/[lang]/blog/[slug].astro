@@ -1,9 +1,9 @@
 ---
 import BlogPost from '../../../components/BlogPost.astro';
-import { getCollection } from 'astro:content';
+import { allPosts } from '../../../i18n/posts';
 import { DEFAULT } from '../../../i18n/config.mjs';
 export async function getStaticPaths() {
-  return (await getCollection('blog')).filter(p => !p.id.startsWith(DEFAULT + '/')).map(post => ({ params: { lang: post.id.split('/')[0], slug: post.id.split('/')[1] }, props: { post } }));
+  return (await allPosts()).filter(p => !p.id.startsWith(DEFAULT + '/')).map(post => ({ params: { lang: post.id.split('/')[0], slug: post.id.split('/')[1] }, props: { post } }));
 }
 const { lang } = Astro.params; const { post } = Astro.props;
 ---
