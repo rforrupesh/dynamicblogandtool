@@ -1,0 +1,23 @@
+{
+ "name": "unificarpdf",
+ "type": "module",
+ "private": true,
+ "version": "0.1.0",
+ "scripts": {
+  "dev": "node scripts/gitdates.mjs && node scripts/thumbs.mjs && node scripts/bundle.mjs && astro dev --force",
+  "build": "node scripts/gitdates.mjs && node scripts/thumbs.mjs && node scripts/bundle.mjs && astro build",
+  "preview": "astro preview"
+ },
+ "dependencies": {
+  "@astrojs/sitemap": "^3.2.0",
+  "@jspawn/qpdf-wasm": "^0.0.2",
+  "astro": "^5.0.0",
+  "bootstrap": "^5.3.3",
+  "jszip": "^3.10.2",
+  "pdf-lib": "^1.17.1",
+  "pdfjs-dist": "^6.5.438"
+ },
+ "devDependencies": {
+  "esbuild": "^0.28.2"
+ }
+}
