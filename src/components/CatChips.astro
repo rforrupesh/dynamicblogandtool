@@ -1,0 +1,12 @@
+---
+import { allPosts } from '../i18n/posts';
+import { pd } from '../i18n/postdates';
+import { path } from '../i18n/ui';
+import { S } from '../i18n/shell';
+import { catLabel } from '../i18n/taxonomy';
+const { lang, active = '' } = Astro.props;
+const posts = (await allPosts()).filter(p => p.id.startsWith(lang + '/')).sort((a,b)=>+pd(b).date-+pd(a).date);
+const cats = [...new Set(posts.map(p => p.data.cat))];
+const items = [['', S(lang,'allPosts'), 'blog/'], ...cats.map(c => [c, catLabel(c,lang), `category/${c}/`])];
+---
+<nav class="chips" id="bchips">{items.map(([k,n,u]) => <a class={'chip' + (k===active?' on':'')} href={path(lang,u)} aria-current={k===active?'page':undefined}>{n}</a>)}</nav>
