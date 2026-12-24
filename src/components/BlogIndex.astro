@@ -3,14 +3,15 @@ import { pd } from '../i18n/postdates';
 import Base from '../layouts/Base.astro';
 import PostCard from './PostCard.astro';
 import { allPosts } from '../i18n/posts';
-import { t } from '../i18n/ui';
+import { t, path } from '../i18n/ui';
+import { catLabel } from '../i18n/taxonomy';
 import { S } from '../i18n/shell';
 const { lang } = Astro.props;
 const posts = (await allPosts()).filter(p => p.id.startsWith(lang + '/')).sort((a,b)=>+pd(b).date-+pd(a).date);
-const cats = [...new Set(posts.map(p => p.data.category))];
+const cats = [...new Set(posts.map(p => p.data.cat))];
 ---
 <Base lang={lang} alt="blog/" active="blog" title={t(lang,'blog')} description={S(lang,'short')}>
 <header><h1>{t(lang,'blog')}</h1><p class="sub">{S(lang,'short')}</p></header>
-<div class="chips" id="bchips"><button class="chip on" data-filter="">{S(lang,'allPosts')}</button>{cats.map(c => <button class="chip" data-filter={c}>{c}</button>)}</div>
+<nav class="chips" id="bchips"><a class="chip on" href={path(lang,'blog/')} aria-current="page">{S(lang,'allPosts')}</a>{cats.map(c => <a class="chip" href={path(lang,`category/${c}/`)}>{catLabel(c,lang)}</a>)}</nav>
 <div class="grid" id="bgrid">{posts.map(p => <PostCard lang={lang} post={p} />)}</div>
 </Base>
