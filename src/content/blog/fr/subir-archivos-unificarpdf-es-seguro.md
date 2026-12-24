@@ -2,7 +2,6 @@
 title: "Est-il sûr de téléverser des fichiers sur UnificarPDF ?"
 description: "Découvrez tout ce qu’il faut savoir sur la sécurité de vos fichiers sur UnificarPDF : chiffrement, confidentialité et suppression automatique."
 date: 2026-04-28
-updated: 2026-04-28
 category: "UnificarPDF"
 tool: merge
 thumbnail: /img/blog/est-il-sur-de-televerser-des-fichiers-sur-unificarpdf.webp

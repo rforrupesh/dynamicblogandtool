@@ -2,7 +2,6 @@
 title: "¿Es seguro subir archivos a UnificarPDF?"
 description: "Conoce todo sobre la seguridad de tus archivos en UnificarPDF: cifrado, privacidad y eliminación automática."
 date: 2026-04-28
-updated: 2026-04-28
 category: "UnificarPDF"
 tool: merge
 thumbnail: /img/blog/subir-archivos-unificarpdf-es-seguro.webp

@@ -2,7 +2,6 @@
 title: "È sicuro caricare file su UniFicarPDF?"
 description: "Scopri tutto sulla sicurezza dei file su UniFicarPDF, inclusi crittografia, privacy ed eliminazione automatica dei file."
 date: 2026-04-28
-updated: 2026-04-28
 category: "UnificarPDF"
 tool: merge
 thumbnail: /img/blog/is-it-safe-to-upload-files-to-unificarpdf.webp

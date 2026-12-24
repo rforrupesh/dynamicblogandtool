@@ -2,7 +2,6 @@
 title: "Cómo desunir un PDF: guía sencilla"
 description: "Aprende cómo desunir un PDF gratis. Separa páginas, divide por rangos y extrae las páginas que necesitas en pocos pasos."
 date: 2026-10-22
-updated: 2026-10-22
 category: "Guía"
 tool: split
 thumbnail: /img/blog/como-desunir-un-pdf.webp

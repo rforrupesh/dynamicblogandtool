@@ -2,7 +2,6 @@
 title: "Biztonságos fájlokat feltölteni a UniFicarPDF oldalra?"
 description: "Ismerjen meg mindent a UniFicarPDF fájlbiztonságáról, beleértve a titkosítást, az adatvédelmet és az automatikus fájltörlést."
 date: 2026-04-28
-updated: 2026-04-28
 category: "UnificarPDF"
 tool: merge
 thumbnail: /img/blog/is-it-safe-to-upload-files-to-unificarpdf.webp

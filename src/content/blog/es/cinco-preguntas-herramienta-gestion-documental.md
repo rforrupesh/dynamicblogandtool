@@ -2,7 +2,6 @@
 title: "5 preguntas clave antes de elegir una herramienta de gestión documental"
 description: "¿Tu equipo legal usa herramientas de gestión documental? Descubre 5 preguntas sobre privacidad, seguridad, cumplimiento y control de archivos antes de elegir una."
 date: 2026-10-22
-updated: 2026-10-22
 category: "Consejos"
 tool: merge
 thumbnail: /img/blog/herramienta-gestion-documental-legal.webp

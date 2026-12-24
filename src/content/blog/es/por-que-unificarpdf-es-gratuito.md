@@ -2,7 +2,6 @@
 title: "¿Por qué UniFicarPDF es gratuito?"
 description: "Descubre por qué UniFicarPDF es completamente gratis, cómo funciona y qué pasa con tus archivos al usar la herramienta.."
 date: 2026-04-28
-updated: 2026-04-28
 category: "UnificarPDF"
 tool: merge
 thumbnail: /img/blog/por-que-unificarpdf-es-gratuito.jpg

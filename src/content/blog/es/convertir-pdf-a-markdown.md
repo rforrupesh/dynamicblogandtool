@@ -2,7 +2,6 @@
 title: "Convertir PDF a Markdown: guía sencilla"
 description: "Aprende cómo convertir un PDF a Markdown para editar, organizar y reutilizar su contenido en blogs, documentos y proyectos de GitHub."
 date: 2026-10-22
-updated: 2026-10-22
 category: "Guía"
 tool: merge
 thumbnail: /img/blog/convertir-pdf-a-markdown.webp

@@ -2,7 +2,6 @@
 title: "Apa Itu Portable Document Format (PDF)?"
 description: "Pelajari apa itu PDF, arti, sejarah, cara kerjanya, dan mengapa format ini penting untuk berbagi dokumen digital secara aman dan profesional."
 date: 2026-04-28
-updated: 2026-04-28
 category: "Panduan"
 tool: merge
 thumbnail: /img/blog/que-es-el-pdf.webp

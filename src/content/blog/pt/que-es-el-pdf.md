@@ -2,7 +2,6 @@
 title: "O que é o Formato de Documento Portátil (PDF)?"
 description: "Descubra o que é um PDF, sua história, como funciona e por que ele é um dos formatos de arquivo mais utilizados para compartilhar documentos digitais."
 date: 2026-04-28
-updated: 2026-04-28
 category: "Guia"
 tool: merge
 thumbnail: /img/blog/que-es-el-pdf.webp

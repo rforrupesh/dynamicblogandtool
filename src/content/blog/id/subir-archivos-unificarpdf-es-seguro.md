@@ -2,7 +2,6 @@
 title: "Apakah Aman Mengunggah File ke UniFicarPDF?"
 description: "Pelajari semua tentang keamanan file di UniFicarPDF, termasuk enkripsi, privasi, dan penghapusan file otomatis."
 date: 2026-04-28
-updated: 2026-04-28
 category: "UnificarPDF"
 tool: merge
 thumbnail: /img/blog/is-it-safe-to-upload-files-to-unificarpdf.webp

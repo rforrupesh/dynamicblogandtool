@@ -2,7 +2,6 @@
 title: "PDF กับ Word: ควรเลือกใช้รูปแบบไฟล์ไหน?"
 description: "เปรียบเทียบ PDF และ Word ทั้งด้านการจัดรูปแบบ ความเข้ากันได้ ความปลอดภัย และการแก้ไข เพื่อช่วยคุณเลือกไฟล์ที่เหมาะกับงานของคุณ"
 date: 2026-04-28
-updated: 2026-04-28
 category: "คู่มือ"
 tool: merge
 thumbnail: /img/blog/pdf-vs-word.webp

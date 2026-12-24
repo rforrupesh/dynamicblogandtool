@@ -2,7 +2,6 @@
 title: "Taşınabilir Belge Biçimi (PDF) Nedir?"
 description: "PDF'nin ne olduğunu, anlamını, tarihçesini, nasıl çalıştığını ve dijital belgeleri güvenli ve profesyonel şekilde paylaşmak için neden önemli olduğunu öğrenin."
 date: 2026-04-28
-updated: 2026-04-28
 category: "Rehber"
 tool: merge
 thumbnail: /img/blog/que-es-el-pdf.webp

@@ -4,8 +4,8 @@
  "private": true,
  "version": "0.1.0",
  "scripts": {
-  "dev": "node scripts/bundle.mjs && astro dev --force",
-  "build": "node scripts/bundle.mjs && astro build",
+  "dev": "node scripts/gitdates.mjs && node scripts/bundle.mjs && astro dev --force",
+  "build": "node scripts/gitdates.mjs && node scripts/bundle.mjs && astro build",
   "preview": "astro preview"
  },
  "dependencies": {

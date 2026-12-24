@@ -2,7 +2,6 @@
 title: "PDF vs Word: Quale Formato Dovresti Usare?"
 description: "Confrontiamo i documenti PDF e Word, esaminando formattazione, compatibilità, funzionalità e molto altro. Scopri cosa abbiamo trovato."
 date: 2026-04-28
-updated: 2026-04-28
 category: "Guida"
 tool: merge
 thumbnail: /img/blog/pdf-vs-word.webp

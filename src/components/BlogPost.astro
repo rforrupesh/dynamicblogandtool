@@ -1,4 +1,5 @@
 ---
+import { pd } from '../i18n/postdates';
 import { asset } from '../i18n/asset';
 import Base from '../layouts/Base.astro';
 import PostCard from './PostCard.astro';
@@ -39,15 +40,15 @@ if (d.thumbnail && !/^https?:/.test(d.thumbnail)) {
   } catch {}
 }
 const tool = tools.find(x => x.id === d.tool);
-const related = (await getCollection('blog')).filter(p => p.id.startsWith(lang+'/') && p.id !== post.id).sort((a,b)=>+b.data.date-+a.data.date).slice(0,3);
+const related = (await getCollection('blog')).filter(p => p.id.startsWith(lang+'/') && p.id !== post.id).sort((a,b)=>+pd(b).date-+pd(a).date).slice(0,3);
 const text = encodeURIComponent(d.title + ' - ' + d.description);
 const pageUrl = (Astro.site ? Astro.site.origin : 'https://unificarpdf.com') + path(lang, `blog/${slug}/`);
-const ld = { '@context':'https://schema.org','@type':'Article',headline:d.title,description:d.description,datePublished:iso(d.date),dateModified:iso(d.updated),inLanguage:loc,author:{'@type':'Organization',name:'UnificarPDF'},publisher:{'@type':'Organization',name:'UnificarPDF'},mainEntityOfPage:pageUrl };
+const ld = { '@context':'https://schema.org','@type':'Article',headline:d.title,description:d.description,datePublished:iso(pd(post).date),dateModified:iso(pd(post).updated),inLanguage:loc,author:{'@type':'Organization',name:'UnificarPDF'},publisher:{'@type':'Organization',name:'UnificarPDF'},mainEntityOfPage:pageUrl };
 ---
 <Base lang={lang} image={d.thumbnail} alt={`blog/${slug}/`} active="blog" title={d.title} description={d.description}>
 <script type="application/ld+json" set:html={JSON.stringify(ld)}></script>
 <div class="sp" style={`--h:${hue};--s:${sat}%`}>
-<header class="sp-hero"><div class="sp-hd"><nav class="sp-cr" aria-label="Breadcrumb"><a href={path(lang)}>{t(lang,'home')}</a> / <a href={path(lang,'blog/')}>{t(lang,'blog')}</a> / <a href={path(lang,'blog/') + '?tag=' + encodeURIComponent(d.category)}>{d.category}</a></nav><h1>{d.title}</h1><p>{d.description}</p><small>{S(lang,'upd')} <time datetime={iso(d.updated)}>{day(d.updated)}</time> · {S(lang,'pub')} <time datetime={iso(d.date)}>{day(d.date)}</time> · {mins} {S(lang,'min')}</small></div>{d.thumbnail ? <div class="sp-img sp-photo"><img src={asset(d.thumbnail)} alt={d.title} width="1200" height="675" fetchpriority="high" /></div> : null}</header>
+<header class="sp-hero"><div class="sp-hd"><nav class="sp-cr" aria-label="Breadcrumb"><a href={path(lang)}>{t(lang,'home')}</a> / <a href={path(lang,'blog/')}>{t(lang,'blog')}</a> / <a href={path(lang,'blog/') + '?tag=' + encodeURIComponent(d.category)}>{d.category}</a></nav><h1>{d.title}</h1><p>{d.description}</p><small>{S(lang,'upd')} <time datetime={iso(pd(post).updated)}>{day(pd(post).updated)}</time> · {S(lang,'pub')} <time datetime={iso(pd(post).date)}>{day(pd(post).date)}</time> · {mins} {S(lang,'min')}</small></div>{d.thumbnail ? <div class="sp-img sp-photo"><img src={asset(d.thumbnail)} alt={d.title} width="1200" height="675" fetchpriority="high" /></div> : null}</header>
 <div class="sp-grid">
 <details class="sp-toc" open><summary>{S(lang,'toc')}</summary><ol>{toc.map((h:any) => <li><a href={'#'+h.slug} data-toc={h.slug}>{h.text}</a></li>)}</ol></details>
 <article class="sp-body">

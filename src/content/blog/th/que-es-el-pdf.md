@@ -2,7 +2,6 @@
 title: "PDF (Portable Document Format) คืออะไร?"
 description: "เรียนรู้ว่า PDF คืออะไร มีความหมายอย่างไร มีประวัติความเป็นมา ทำงานอย่างไร และเหตุใดจึงเป็นรูปแบบไฟล์ที่ได้รับความนิยมสำหรับการแชร์เอกสารดิจิทัล"
 date: 2026-04-28
-updated: 2026-04-28
 category: "คู่มือ"
 tool: merge
 thumbnail: /img/blog/que-es-el-pdf.webp

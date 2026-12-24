@@ -2,7 +2,6 @@
 title: "PDF vs. Word: Melyik formátumot érdemes használni?"
 description: "Összehasonlítjuk a PDF és a Word dokumentumokat formázás, kompatibilitás, funkciók és egyéb szempontok alapján. Nézd meg, mire jutottunk."
 date: 2026-04-28
-updated: 2026-04-28
 category: "Útmutató"
 tool: merge
 thumbnail: /img/blog/pdf-vs-word.webp

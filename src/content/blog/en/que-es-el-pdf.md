@@ -2,7 +2,6 @@
 title: "What Is the Portable Document Format (PDF)?"
 description: "Learn what a PDF is, its meaning, history, how it works, and why it is important for sharing digital documents securely and professionally."
 date: 2026-04-28
-updated: 2026-04-28
 category: "Guide"
 tool: merge
 thumbnail: /img/blog/que-es-el-pdf.webp

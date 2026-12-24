@@ -2,7 +2,6 @@
 title: "Was ist das Portable Document Format (PDF)?"
 description: "Erfahren Sie, was ein PDF ist, welche Bedeutung es hat, wie es entstanden ist, wie es funktioniert und warum es für den sicheren und professionellen Austausch digitaler Dokumente wichtig ist."
 date: 2026-04-28
-updated: 2026-04-28
 category: "Leitfaden"
 tool: merge
 thumbnail: /img/blog/que-es-el-pdf.webp

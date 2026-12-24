@@ -2,7 +2,6 @@
 title: "PDF ou Word : quel format choisir ? "
 description: "Je compare le PDF et Word. J'examine les fonctionnalités, la mise en forme, la compatibilité et bien plus encore. Découvrez nos conclusions ici."
 date: 2026-04-28
-updated: 2026-04-28
 category: "Guide"
 tool: merge
 thumbnail: /img/blog/pdf-vs-word.webp
