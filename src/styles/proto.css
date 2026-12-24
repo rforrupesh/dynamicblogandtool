@@ -1247,3 +1247,6 @@ html body .sp-hero{background:radial-gradient(circle at 85% 30%,hsl(var(--h) var
 /* footer language menu: same as navbar (one column, 220px, scroll), opens upward */
 #foot #flang .menu{width:220px;max-height:min(50vh,420px);overflow:auto}
 a.chip{text-decoration:none;display:inline-flex;align-items:center}
+.nf{text-align:center;padding:64px 16px}
+.nf-code{font-size:clamp(72px,18vw,150px);font-weight:800;line-height:1;margin:0;color:var(--acc)}
+.nf-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:24px}

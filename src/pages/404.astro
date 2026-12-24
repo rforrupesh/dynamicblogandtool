@@ -1,6 +1,30 @@
 ---
 import Base from '../layouts/Base.astro';
-import { S } from '../i18n/shell';
 import { path } from '../i18n/ui';
+import { LOCALES } from '../i18n/config.mjs';
+const T:Record<string,string[]> = {
+  es:['Página no encontrada','La página que buscas no existe o se ha movido.','Ir al inicio','Ver el blog'],
+  en:['Page not found','The page you are looking for does not exist or has moved.','Go to home','View blog'],
+  fr:['Page introuvable','La page que vous cherchez n’existe pas ou a été déplacée.','Accueil','Voir le blog'],
+  pt:['Página não encontrada','A página que procura não existe ou foi movida.','Ir para o início','Ver o blog'],
+  de:['Seite nicht gefunden','Die gesuchte Seite existiert nicht oder wurde verschoben.','Zur Startseite','Zum Blog'],
+  it:['Pagina non trovata','La pagina che cerchi non esiste o è stata spostata.','Vai alla home','Vai al blog'],
+  tr:['Sayfa bulunamadı','Aradığınız sayfa mevcut değil veya taşınmış.','Ana sayfaya git','Bloga git'],
+  hu:['Az oldal nem található','A keresett oldal nem létezik, vagy elköltözött.','Főoldal','Blog megtekintése'],
+  id:['Halaman tidak ditemukan','Halaman yang Anda cari tidak ada atau sudah dipindahkan.','Ke beranda','Lihat blog'],
+  th:['ไม่พบหน้านี้','หน้าที่คุณค้นหาไม่มีอยู่หรือถูกย้ายแล้ว','กลับหน้าแรก','ดูบล็อก'],
+};
+const data = Object.fromEntries(LOCALES.map(l => [l, { t:T[l] ?? T.en, home:path(l), blog:path(l,'blog/') }]));
 ---
-<Base lang="es" title={S('es','nf')} noindex><header><h1>{S('es','nf')}</h1></header><p class="sub">{S('es','nfsub')}</p><p><a class="btn btn-primary" href={path('es')}>{S('es','dash')}</a></p></Base>
+<Base lang="es" title="404" noindex={true}>
+<section class="nf"><p class="nf-code">404</p><h1 id="nf-t">{T.es[0]}</h1><p class="sub" id="nf-d">{T.es[1]}</p>
+<div class="nf-btns"><a class="btn btn-primary" id="nf-h" href={path('es')}>{T.es[2]}</a><a class="btn btn-outline-secondary" id="nf-b" href={path('es','blog/')}>{T.es[3]}</a></div></section>
+<script is:inline define:vars={{ data, base: path('es') }}>
+  // GitHub Pages serves one 404.html for every URL, so pick the language from the address
+  const d = data[location.pathname.slice(base.length).split('/')[0]];
+  if (d) {
+    ['t','d','h','b'].forEach((k,i) => document.getElementById('nf-'+k).textContent = d.t[i]);
+    document.getElementById('nf-h').href = d.home; document.getElementById('nf-b').href = d.blog;
+  }
+</script>
+</Base>

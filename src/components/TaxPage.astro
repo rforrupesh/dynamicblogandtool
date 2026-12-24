@@ -2,7 +2,6 @@
 import Base from '../layouts/Base.astro';
 import PostCard from './PostCard.astro';
 import CatChips from './CatChips.astro';
-import { S } from '../i18n/shell';
 import { allPosts } from '../i18n/posts';
 import { pd } from '../i18n/postdates';
 import { path, t } from '../i18n/ui';
@@ -14,7 +13,7 @@ const word = kind === 'category' ? WORD[lang].cat : WORD[lang].tag;
 ---
 <Base lang={lang} alt={`${kind}/${key}/`} active="blog" title={`${label} · ${t(lang,'blog')}`} description={posts[0]?.data.description} noindex={kind === 'tags'}>
 {kind === 'category'
-  ? <header><h1>{label}</h1><p class="sub">{S(lang,'short')}</p></header>
+  ? <header><h1>{label}</h1></header>
   : <header><p class="sub"><a href={path(lang,'blog/')}>{t(lang,'blog')}</a> / {word}</p><h1>#{label}</h1></header>}
 {kind === 'category' && <CatChips lang={lang} active={key} />}
 <div class={kind === 'category' ? 'grid' : 'grid tax'} id="bgrid">{posts.map(p => <PostCard lang={lang} post={p} />)}</div>
