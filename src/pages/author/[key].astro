@@ -1,6 +1,0 @@
----
-import AuthorPage from '../../components/AuthorPage.astro';
-import { authors } from '../../i18n/authors';
-export function getStaticPaths() { return Object.keys(authors).map(key => ({ params: { key } })); }
----
-<AuthorPage lang="es" author={Astro.params.key} />

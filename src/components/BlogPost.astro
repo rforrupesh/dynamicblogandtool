@@ -24,23 +24,11 @@ const plain = (h:string) => h.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim()
 const mins = Math.max(1, Math.ceil(plain(post.body ?? '').split(' ').length / 200));
 const keys = (d.takeaways ?? []).filter((x:string) => x.length > 2);
 const toc = headings.filter((h:any) => h.depth === 2);
-let hue = [...d.category].reduce((a,c)=>a+c.charCodeAt(0)*7,40)%360, sat = 55;
-// hero colour comes from the post image: most common saturated hue (build time, no runtime cost)
-if (d.thumbnail && !/^https?:/.test(d.thumbnail)) {
-  try {
-    const sharp = (await import('sharp')).default, fs = await import('node:fs'), pth = await import('node:path');
-    const { data } = await sharp(pth.join(process.cwd(), 'public', d.thumbnail.replace(/^\/+/, ''))).resize(64, 36, { fit: 'inside' }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
-    const bins = new Array(36).fill(0); let tot = 0, ssum = 0;
-    for (let i = 0; i < data.length; i += 3) {
-      const r = data[i]/255, g = data[i+1]/255, b = data[i+2]/255, mx = Math.max(r,g,b), mn = Math.min(r,g,b), l = (mx+mn)/2, dd = mx-mn;
-      if (dd < .18 || l > .93 || l < .08) continue;               // skip white, black and grey
-      const sa = dd / (1 - Math.abs(2*l - 1)); let h = mx === r ? ((g-b)/dd)%6 : mx === g ? (b-r)/dd+2 : (r-g)/dd+4; h = (h*60+360)%360;
-      const w = sa * (1 - Math.abs(2*l - 1)); bins[Math.floor(h/10)%36] += w; tot += w; ssum += sa*w;
-    }
-    if (tot > 0.5) { let bi = 0; bins.forEach((v,i) => { if (v > bins[bi]) bi = i; }); const nb = (k:number) => bins[(bi+k+36)%36]; hue = Math.round(((bi+.5)*10) + (nb(1)-nb(-1)) / (bins[bi]||1) * 4); hue = (hue+360)%360; sat = Math.round(Math.min(72, Math.max(38, ssum/tot*70))); }
-    else sat = 8;                                                    // image has no colour: neutral hero
-  } catch {}
-}
+// hero colour: posts take turns through a palette; translations share a `key`, so they match
+const keyOf = (p:any) => p.data.key ?? p.id.split('/')[1];
+const keyList = [...new Set((await allPosts()).map(keyOf))].sort();
+const palette = [215, 150, 265, 30, 185, 320, 95, 240, 45, 0];   // blue, green, purple, orange, teal, pink, leaf, indigo, amber, red
+const hue = palette[keyList.indexOf(keyOf(post)) % palette.length], sat = 55;
 const tool = tools.find(x => x.id === d.tool);
 const related = (await allPosts()).filter(p => p.id.startsWith(lang+'/') && p.id !== post.id).sort((a,b)=>+pd(b).date-+pd(a).date).slice(0,3);
 const text = encodeURIComponent(d.title + ' - ' + d.description);
