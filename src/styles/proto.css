@@ -1239,3 +1239,4 @@ html body .app:not(.shut)>aside#side :is(button.grp,a.grp).cur>span{font-weight:
 html body .sp-hero .sp-photo{-webkit-mask-image:none!important;mask-image:none!important}
 .logo-mark{border-radius:8px;object-fit:contain}
 .sp-hero:not(:has(.sp-photo)){grid-template-columns:1fr}
+html body .sp-hero{background:radial-gradient(circle at 85% 30%,hsl(var(--h) var(--s,55%) 36%/.9),transparent 60%),linear-gradient(120deg,hsl(var(--h) var(--s,55%) 14%),hsl(var(--h) var(--s,55%) 25%))}

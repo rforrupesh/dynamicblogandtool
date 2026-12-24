@@ -21,16 +21,32 @@ const secs = (post.body ?? '').split(/^## /m).slice(1);
 const first = (s:string) => { const body = plain(s.split('\n').slice(1).join('\n')).replace(/[*_`]+/g,'').replace(/\[([^\]]*)\]\([^)]*\)/g,'$1'); const f = body.split(/(?<=[.!?:])\s/)[0] ?? ''; return f.length > 150 ? f.slice(0, f.lastIndexOf(' ',150)) + '…' : f.replace(/[.:]$/,'') + '.'; };
 const keys = secs.slice(0,3).map(first).filter(x => x.length > 2);
 const toc = headings.filter((h:any) => h.depth === 2);
-const hue = [...d.category].reduce((a,c)=>a+c.charCodeAt(0)*7,40)%360;
+let hue = [...d.category].reduce((a,c)=>a+c.charCodeAt(0)*7,40)%360, sat = 55;
+// hero colour comes from the post image: most common saturated hue (build time, no runtime cost)
+if (d.thumbnail && !/^https?:/.test(d.thumbnail)) {
+  try {
+    const sharp = (await import('sharp')).default, fs = await import('node:fs'), pth = await import('node:path');
+    const { data } = await sharp(pth.join(process.cwd(), 'public', d.thumbnail.replace(/^\/+/, ''))).resize(64, 36, { fit: 'inside' }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+    const bins = new Array(36).fill(0); let tot = 0, ssum = 0;
+    for (let i = 0; i < data.length; i += 3) {
+      const r = data[i]/255, g = data[i+1]/255, b = data[i+2]/255, mx = Math.max(r,g,b), mn = Math.min(r,g,b), l = (mx+mn)/2, dd = mx-mn;
+      if (dd < .18 || l > .93 || l < .08) continue;               // skip white, black and grey
+      const sa = dd / (1 - Math.abs(2*l - 1)); let h = mx === r ? ((g-b)/dd)%6 : mx === g ? (b-r)/dd+2 : (r-g)/dd+4; h = (h*60+360)%360;
+      const w = sa * (1 - Math.abs(2*l - 1)); bins[Math.floor(h/10)%36] += w; tot += w; ssum += sa*w;
+    }
+    if (tot > 0.5) { let bi = 0; bins.forEach((v,i) => { if (v > bins[bi]) bi = i; }); const nb = (k:number) => bins[(bi+k+36)%36]; hue = Math.round(((bi+.5)*10) + (nb(1)-nb(-1)) / (bins[bi]||1) * 4); hue = (hue+360)%360; sat = Math.round(Math.min(72, Math.max(38, ssum/tot*70))); }
+    else sat = 8;                                                    // image has no colour: neutral hero
+  } catch {}
+}
 const tool = tools.find(x => x.id === d.tool);
 const related = (await getCollection('blog')).filter(p => p.id.startsWith(lang+'/') && p.id !== post.id).sort((a,b)=>+b.data.date-+a.data.date).slice(0,3);
 const text = encodeURIComponent(d.title + ' - ' + d.description);
-const pageUrl = 'https://unificarpdf.com' + path(lang, `blog/${slug}/`);
+const pageUrl = (Astro.site ? Astro.site.origin : 'https://unificarpdf.com') + path(lang, `blog/${slug}/`);
 const ld = { '@context':'https://schema.org','@type':'Article',headline:d.title,description:d.description,datePublished:iso(d.date),dateModified:iso(d.updated),inLanguage:loc,author:{'@type':'Organization',name:'UnificarPDF'},publisher:{'@type':'Organization',name:'UnificarPDF'},mainEntityOfPage:pageUrl };
 ---
 <Base lang={lang} image={d.thumbnail} alt={`blog/${slug}/`} active="blog" title={d.title} description={d.description}>
 <script type="application/ld+json" set:html={JSON.stringify(ld)}></script>
-<div class="sp" style={`--h:${hue}`}>
+<div class="sp" style={`--h:${hue};--s:${sat}%`}>
 <header class="sp-hero"><div class="sp-hd"><nav class="sp-cr" aria-label="Breadcrumb"><a href={path(lang)}>{t(lang,'home')}</a> / <a href={path(lang,'blog/')}>{t(lang,'blog')}</a> / <a href={path(lang,'blog/') + '?tag=' + encodeURIComponent(d.category)}>{d.category}</a></nav><h1>{d.title}</h1><p>{d.description}</p><small>{S(lang,'upd')} <time datetime={iso(d.updated)}>{day(d.updated)}</time> · {S(lang,'pub')} <time datetime={iso(d.date)}>{day(d.date)}</time> · {mins} {S(lang,'min')}</small></div>{d.thumbnail ? <div class="sp-img sp-photo"><img src={asset(d.thumbnail)} alt={d.title} width="1200" height="675" fetchpriority="high" /></div> : null}</header>
 <div class="sp-grid">
 <details class="sp-toc" open><summary>{S(lang,'toc')}</summary><ol>{toc.map((h:any) => <li><a href={'#'+h.slug} data-toc={h.slug}>{h.text}</a></li>)}</ol></details>
