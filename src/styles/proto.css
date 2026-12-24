@@ -1273,3 +1273,27 @@ a.chip{text-decoration:none;display:inline-flex;align-items:center}
   .sp-toc:not([open]) .sp-now:not(:empty){display:block;font-style:normal;font-size:14px;letter-spacing:0;text-transform:none;text-decoration:underline;text-underline-offset:3px;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .sp-toc:not([open]) .sp-lbl:has(+.sp-now:not(:empty)){display:none}
 }
+
+/* phone (file open): cards in one swipeable row, tool sheet only as tall as its content */
+@media(max-width:700px){
+ html.working:not([data-view=viewer]) .wl{order:0;flex:1 1 0!important;min-height:0;display:flex;flex-direction:column;overflow:auto;padding:8px 10px 0}
+ html.working .gut{order:1;position:relative;top:auto;flex:none;height:20px;margin:0 0 -8px}
+ html.working:not([data-view=viewer]) .wr{order:2;flex:0 0 var(--ph,auto)!important;max-height:var(--ph,62%);min-height:0}
+
+ html.working:not(.pvtool) #list.thgrid,html.working[data-view=grid] .pv>.thgrid{display:flex!important;flex-flow:row nowrap!important;align-items:center;justify-content:safe center;gap:10px;flex:1 1 0!important;height:auto!important;min-height:0!important;overflow:auto hidden!important;padding:4px 2px 6px;scroll-snap-type:x proximity;scroll-padding:2px;overscroll-behavior-x:contain}
+ html.working[data-view=grid] .pv{flex:1 1 0;min-height:0}
+ html.working[data-view=grid] .pv[data-sp=range]>.thgrid{display:none!important}
+ html.working .wl .thgrid>.th{flex:0 0 min(46vw,200px);width:auto;height:100%;max-height:300px;content-visibility:visible;scroll-snap-align:start}
+ html.working .wl .thgrid>.th:not(.open) .thbox{flex:1 1 0;height:auto!important;min-height:0}
+ html.working .wl .th:not(.open) .thbox :is(img,canvas){max-height:100%;object-fit:contain}
+ html.working .wl .thgrid>.th.open{flex:0 0 min(92vw,560px);height:auto;max-height:100%}
+ html.working .th:not(.open) .ov{flex-direction:row;top:5px;right:5px;gap:4px}
+ html.working .th:not(.open) .thbox{padding-top:40px}
+
+ html.working .rview{flex:1 0 auto;align-items:center}
+ html.working .rgp .rvc{height:min(240px,22dvh)}
+ html.working .pvbar{flex:none;align-items:center;min-height:40px;padding:2px 0}
+ html.working .pvbar .yb{min-height:36px}
+ html.working .pvbar .yb.icon{min-width:36px}
+}
+@media(max-width:700px){html.working .wr>div:has(>#run){margin-top:auto}}
