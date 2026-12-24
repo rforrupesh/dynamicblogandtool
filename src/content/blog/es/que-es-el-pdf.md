@@ -1,7 +1,6 @@
 ---
 title: "¿Qué es el Formato de Documento Portátil (PDF)?"
 description: "Aprende qué es un PDF, su significado, historia, cómo funciona y por qué es importante para compartir documentos digitales de forma segura y profesional."
-date: 2026-04-28
 category: "Guía"
 tool: merge
 thumbnail: /img/blog/que-es-el-pdf.webp

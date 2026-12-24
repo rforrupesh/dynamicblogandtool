@@ -1,7 +1,6 @@
 ---
 title: "PDF vs. Word: Welches Format sollten Sie verwenden?"
 description: "Wir vergleichen PDF- und Word-Dokumente hinsichtlich Formatierung, Kompatibilität, Funktionen und mehr. Erfahren Sie, welches Format sich besser für Ihre Anforderungen eignet."
-date: 2026-04-28
 category: "Leitfaden"
 tool: merge
 thumbnail: /img/blog/pdf-vs-word.webp

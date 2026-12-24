@@ -1,7 +1,6 @@
 ---
 title: "So verwenden Sie UniFicarPDF.com"
 description: "UniFicarPDF.com ist ein browserbasiertes PDF-Tool, mit dem Sie mehrere PDF-Dateien schnell und sicher zu einem einzigen Dokument zusammenführen können. So funktioniert es."
-date: 2026-05-27
 category: "UnificarPDF"
 tool: merge
 thumbnail: /img/blog/como-usar-unificarpdf-com.webp

@@ -1,7 +1,6 @@
 ---
 title: "A UniFicarPDF.com használata"
 description: "A UniFicarPDF.com egy böngészőalapú PDF-eszköz, amellyel gyorsan és biztonságosan egyesíthetsz több PDF-fájlt egyetlen dokumentummá. Így használhatod."
-date: 2026-05-27
 category: "UnificarPDF"
 tool: merge
 thumbnail: /img/blog/como-usar-unificarpdf-com.webp

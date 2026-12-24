@@ -1,7 +1,6 @@
 ---
 title: "วิธีใช้งาน UniFicarPDF.com"
 description: "UniFicarPDF.com เป็นเครื่องมือจัดการ PDF ที่ทำงานผ่านเบราว์เซอร์ ช่วยให้คุณรวมไฟล์ PDF หลายไฟล์เป็นไฟล์เดียวได้อย่างรวดเร็ว ปลอดภัย และใช้งานง่าย"
-date: 2026-05-27
 category: "UnificarPDF"
 tool: merge
 thumbnail: /img/blog/como-usar-unificarpdf-com.webp

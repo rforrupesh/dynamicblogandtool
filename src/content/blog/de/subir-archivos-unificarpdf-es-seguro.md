@@ -1,7 +1,6 @@
 ---
 title: "Ist es sicher, Dateien zu UniFicarPDF hochzuladen?"
 description: "Erfahren Sie alles über die Dateisicherheit bei UniFicarPDF, einschließlich Verschlüsselung, Datenschutz und automatischer Dateilöschung."
-date: 2026-04-28
 category: "UnificarPDF"
 tool: merge
 thumbnail: /img/blog/is-it-safe-to-upload-files-to-unificarpdf.webp

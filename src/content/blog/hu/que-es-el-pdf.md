@@ -1,7 +1,6 @@
 ---
 title: "Mi az a Portable Document Format (PDF)?"
 description: "Ismerd meg, mi a PDF, mit jelent, hogyan jött létre, hogyan működik, és miért fontos a digitális dokumentumok biztonságos és professzionális megosztásához."
-date: 2026-04-28
 category: "Útmutató"
 tool: merge
 thumbnail: /img/blog/que-es-el-pdf.webp

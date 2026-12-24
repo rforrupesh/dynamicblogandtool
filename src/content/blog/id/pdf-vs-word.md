@@ -1,7 +1,6 @@
 ---
 title: "PDF vs Word: Format Mana yang Harus Anda Gunakan?"
 description: "Kami membandingkan dokumen PDF dan Word, membahas format, kompatibilitas, fitur, dan lainnya. Temukan format terbaik untuk kebutuhan Anda."
-date: 2026-04-28
 category: "Panduan"
 tool: merge
 thumbnail: /img/blog/pdf-vs-word.webp

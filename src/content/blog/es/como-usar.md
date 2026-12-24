@@ -1,7 +1,6 @@
 ---
 title: "Cómo usar UnificarPDF.com"
 description: "UnifiedPDF.com es una herramienta para fusionar PDFs desde el navegador que permite a los usuarios unir varios archivos PDF en un solo documento de forma rápida y segura. Aquí te explicamos cómo usarla."
-date: 2026-05-27
 category: "UnificarPDF"
 tool: merge
 thumbnail: /img/blog/como-usar-unificarpdf-com.webp

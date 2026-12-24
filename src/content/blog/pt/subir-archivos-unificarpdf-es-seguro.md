@@ -1,7 +1,6 @@
 ---
 title: "É Seguro Enviar Arquivos para o UniFicarPDF?"
 description: "Saiba tudo sobre a segurança de arquivos no UniFicarPDF, incluindo criptografia, privacidade e exclusão automática de arquivos."
-date: 2026-04-28
 category: "UnificarPDF"
 tool: merge
 thumbnail: /img/blog/is-it-safe-to-upload-files-to-unificarpdf.webp

@@ -1,7 +1,6 @@
 ---
 title: "7 Aplicaciones de Estudio Gratis que Todo Estudiante Universitario Debería Tener"
 description: "Descubre 7 aplicaciones gratuitas para estudiar, organizar tus apuntes, preparar exámenes y mejorar tu productividad universitaria."
-date: 2026-10-22
 category: "Consejos"
 tool: merge
 thumbnail: /img/blog/7-free-study-apps.webp

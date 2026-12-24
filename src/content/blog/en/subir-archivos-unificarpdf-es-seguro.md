@@ -1,7 +1,6 @@
 ---
 title: "Is It Safe to Upload Files to UniFicarPDF?"
 description: "Learn everything about file security on UniFicarPDF, including encryption, privacy, and automatic file deletion."
-date: 2026-04-28
 category: "UnificarPDF"
 tool: merge
 thumbnail: /img/blog/is-it-safe-to-upload-files-to-unificarpdf.webp

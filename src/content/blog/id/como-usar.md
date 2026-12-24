@@ -1,7 +1,6 @@
 ---
 title: "Cara Menggunakan UniFicarPDF.com"
 description: "Pelajari cara menggunakan UniFicarPDF.com untuk menggabungkan, memisahkan, mengompresi, dan mengelola file PDF dengan cepat, aman, dan langsung dari browser Anda."
-date: 2026-04-28
 category: "UnificarPDF"
 tool: merge
 thumbnail: /img/blog/como-usar-unificarpdf-com.webp

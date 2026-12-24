@@ -1,7 +1,6 @@
 ---
 title: "Miért ingyenes a UniFicarPDF?"
 description: "Tudd meg, miért teljesen ingyenes a UniFicarPDF, hogyan működik, és mi történik a fájljaiddal a szolgáltatás használata során."
-date: 2026-04-28
 category: "UnificarPDF"
 tool: merge
 thumbnail: /img/blog/por-que-unificarpdf-es-gratuito.jpg

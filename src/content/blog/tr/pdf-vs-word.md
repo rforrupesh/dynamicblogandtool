@@ -1,7 +1,6 @@
 ---
 title: "PDF mi Word mü: Hangi Formatı Kullanmalısınız?"
 description: "PDF ve Word belgelerini biçimlendirme, uyumluluk, özellikler ve daha fazlası açısından karşılaştırıyoruz. Hangi formatın ihtiyaçlarınıza daha uygun olduğunu keşfedin."
-date: 2026-04-28
 category: "Rehber"
 tool: merge
 thumbnail: /img/blog/pdf-vs-word.webp

@@ -1,7 +1,6 @@
 ---
 title: "UniFicarPDF'ye Dosya Yüklemek Güvenli mi?"
 description: "UniFicarPDF'de dosya güvenliği hakkında her şeyi öğrenin. Şifreleme, gizlilik ve dosyaların otomatik olarak silinmesi hakkında bilgi edinin."
-date: 2026-04-28
 category: "UnificarPDF"
 tool: merge
 thumbnail: /img/blog/is-it-safe-to-upload-files-to-unificarpdf.webp
