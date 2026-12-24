@@ -1244,7 +1244,5 @@ html body .sp-hero{background:radial-gradient(circle at 85% 30%,hsl(var(--h) var
 .grid.tax .post .d{display:none}
 .grid.tax .post h3{margin:10px 4px 6px;font-size:16px;line-height:1.35}
 
-/* footer language menu: two columns, opens upward, no scroll */
-#foot #flang .menu{display:none;grid-template-columns:repeat(2,minmax(0,1fr));width:min(320px,calc(100vw - 48px));max-height:none;overflow:visible}
-#foot #flang[open] .menu{display:grid}
-#foot #flang .menu a.side-link{min-width:0;padding:8px 10px}
+/* footer language menu: same as navbar (one column, 220px, scroll), opens upward */
+#foot #flang .menu{width:220px;max-height:min(50vh,420px);overflow:auto}
