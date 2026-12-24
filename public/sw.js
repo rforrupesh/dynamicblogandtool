@@ -8,11 +8,12 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
 self.addEventListener('fetch', e => {
   const r = e.request; if (r.method !== 'GET') return;
   const u = new URL(r.url); if (u.origin !== location.origin) return;
-  if (u.pathname.startsWith('/vendor/')) {            // never changes: cache first
+  const B = new URL(self.registration.scope).pathname, p = u.pathname.startsWith(B) ? u.pathname.slice(B.length - 1) : u.pathname;
+  if (p.startsWith('/vendor/')) {            // never changes: cache first
     e.respondWith(caches.open(VENDOR).then(async c => (await c.match(r)) || fetch(r).then(x => { if (x.ok) c.put(r, x.clone()); return x; })));
-  } else if (/^\/v-[a-z]+\.min\.js$/.test(u.pathname)) {   // versioned by ?v= : cache first
+  } else if (/^\/v-[a-z]+\.min\.js$/.test(p)) {   // versioned by ?v= : cache first
     e.respondWith(caches.open(TOOLS).then(async c => (await c.match(r)) || fetch(r).then(x => { if (x.ok) c.put(r, x.clone()); return x; })));
-  } else if (u.pathname === '/tools.min.js' || u.pathname === '/app.js') {   // may change: show cached, refresh in background
+  } else if (p === '/tools.min.js' || p === '/app.js') {   // may change: show cached, refresh in background
     e.respondWith(caches.open(TOOLS).then(async c => { const hit = await c.match(r); const net = fetch(r).then(x => { if (x.ok) c.put(r, x.clone()); return x; }).catch(() => hit); return hit || net; }));
   }
 });

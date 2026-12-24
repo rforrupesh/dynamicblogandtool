@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import icons from '../icons.json';
 import { path } from '../i18n/ui';
+import { asset } from '../i18n/asset';
 import { S } from '../i18n/shell';
 import { tools, tl } from '../i18n/tools';
 const { lang, id } = Astro.props; const I:any = icons.I;
@@ -15,5 +16,5 @@ const ACC:any = { jpg2pdf:'.jpg,.jpeg', png2pdf:'.png', txt2pdf:'.txt' };
 <div class="wcols"><div class="gut" id="gut" role="separator" aria-orientation="vertical" aria-label="Resize panel" tabindex="0"><i></i></div><div class="wl"><div class="list" id="list"></div></div><div class="wr">
 <div><button class="yb pri lg" id="run" disabled><Fragment set:html={I.bolt} /> {tl(x,lang).n}</button></div>
 <div class="progress" id="bar" hidden><div class="progress-bar" style="width:0;background-color:var(--acc)"></div></div><p id="status" role="status"></p><p class="note">{S(lang,'note')}</p></div></div>
-<script is:inline src="/tools.min.js" defer></script>
+<script is:inline src={asset('/tools.min.js')} defer></script>
 </Base>

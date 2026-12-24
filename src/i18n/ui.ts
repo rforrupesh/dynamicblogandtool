@@ -11,5 +11,6 @@ export const ui: Record<string, Record<string,string>> = {
  hu:{title:'Ingyenes PDF-eszközök',h:'Mit szeretne kezdeni a PDF-fel?',sub:'Válasszon eszközt a kezdéshez. Minden a böngészőben fut.',blog:'Blog',tools:'Eszközök',home:'Kezdőlap',more:'Tovább',fromBlog:'A blogból',theme:'Téma',lang:'Nyelv',soon:'Ez az eszköz hamarosan elérhető.',back:'Vissza',read:'perc olvasás',rights:'Minden jog fenntartva',desc:'PDF-ek egyesítése, szétvágása, tömörítése és átalakítása ingyen, a böngészőben.'}
 };
 export const t = (l: string, k: string) => ui[l]?.[k] ?? ui.en[k];
-export const path = (l: string, p = '') => (l === 'es' ? '/' : `/${l}/`) + p;
+const BASE = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
+export const path = (l: string, p = '') => BASE + (l === 'es' ? '' : `${l}/`) + p;
 export const SHORT:Record<string,string>={es:'ES',en:'EN',fr:'FR',pt:'PT',th:'TH',id:'ID',de:'DE',it:'IT',tr:'TR',hu:'HU'};

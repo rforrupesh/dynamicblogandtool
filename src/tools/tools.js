@@ -12,9 +12,9 @@ let files=[];
 /* ---------- lazy libraries ---------- */
 const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('load '+src));document.head.append(s)});
 let _pl,_zip,_pj;
-const PL=async()=>{if(!window.PDFLib)await script('/vendor/pdf-lib.min.js');return window.PDFLib};
-const ZIP=async()=>{if(!window.JSZip)await script('/vendor/jszip.min.js');return window.JSZip};
-const PJ=async()=>{if(!_pj){_pj=await import('/vendor/pdfjs/pdf.min.mjs');_pj.GlobalWorkerOptions.workerSrc='/vendor/pdfjs/pdf.worker.min.mjs'}return _pj};
+const PL=async()=>{if(!window.PDFLib)await script(__u('vendor/pdf-lib.min.js'));return window.PDFLib};
+const ZIP=async()=>{if(!window.JSZip)await script(__u('vendor/jszip.min.js'));return window.JSZip};
+const PJ=async()=>{if(!_pj){_pj=await import(__u('vendor/pdfjs/pdf.min.mjs'));_pj.GlobalWorkerOptions.workerSrc=__u('vendor/pdfjs/pdf.worker.min.mjs')}return _pj};
 const BC=new WeakMap();
 const bytesOf=async f=>{let b=BC.get(f);if(!b){b=new Uint8Array(await f.arrayBuffer());BC.set(f,b)}return b};
 const mb=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.ceil(n/1024)+' KB';
@@ -196,7 +196,7 @@ R.txt2pdf=async()=>{const{PDFDocument,StandardFonts,rgb}=await PL();const d=awai
   for(const word of line.split(' ')){const t=cur?cur+' '+word:word;if(f.widthOfTextAtSize(t,size)<=maxW)cur=t;else{if(cur)put(cur);let w=word;while(f.widthOfTextAtSize(w,size)>maxW){let k=w.length;while(k>1&&f.widthOfTextAtSize(w.slice(0,k),size)>maxW)k--;put(w.slice(0,k));w=w.slice(k)}cur=w}}
   put(cur)}
  return[{name:base(files[0])+'.pdf',blob:pdfBlob(await d.save())}]};
-async function qpdf(){const m=await import('/vendor/qpdf/qpdf.mjs');return m.default({locateFile:()=> '/vendor/qpdf/qpdf.wasm',print:()=>{},printErr:()=>{}})}
+async function qpdf(){const m=await import(__u('vendor/qpdf/qpdf.mjs'));return m.default({locateFile:()=>__u('vendor/qpdf/qpdf.wasm'),print:()=>{},printErr:()=>{}})}
 R.lock=async()=>{const p=get('pw'),p2=get('pw2');if(p.length<1)throw new Error(T('Write a password.','Escribe una contraseña.'));if(p!==p2)throw new Error(T('The passwords do not match.','Las contraseñas no coinciden.'));
  const q=await qpdf();q.FS.writeFile('/in.pdf',await bytesOf(files[0]));try{q.callMain(['--encrypt',p,p,'256','--','/in.pdf','/out.pdf'])}catch(e){}
  let out;try{out=q.FS.readFile('/out.pdf')}catch(e){throw new Error(T('Could not protect this file.','No se pudo proteger este archivo.'))}
@@ -401,7 +401,7 @@ $('#run').onclick=async()=>{const btn=$('#run');btn.disabled=true;clearOut();can
  finally{btn.disabled=files.length<(ID==='merge'||ID==='addpages'?2:1)}};
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&!$('#run').disabled&&!PR.open_){e.preventDefault();$('#run').click()}});
 /* warm the libraries while the person is still choosing a file */
-(window.requestIdleCallback||setTimeout)(()=>{try{if(ID==='lock'||ID==='unlock'){import('/vendor/qpdf/qpdf.mjs');fetch('/vendor/qpdf/qpdf.wasm')}else{PL();if(['viewer','pdf2jpg','compress','grey','word','pdf2txt','images','split','reorder','delete','rotate','blank','oddeven','reverse','first','sign','crop','watermark','numbers','merge'].includes(ID))PJ()}}catch(e){}});
+(window.requestIdleCallback||setTimeout)(()=>{try{if(ID==='lock'||ID==='unlock'){import(__u('vendor/qpdf/qpdf.mjs'));fetch(__u('vendor/qpdf/qpdf.wasm'))}else{PL();if(['viewer','pdf2jpg','compress','grey','word','pdf2txt','images','split','reorder','delete','rotate','blank','oddeven','reverse','first','sign','crop','watermark','numbers','merge'].includes(ID))PJ()}}catch(e){}});
 list();
 
 /* drag the divider to resize the tool panel (side by side on desktop, top/bottom on phones) */

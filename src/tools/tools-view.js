@@ -5,7 +5,7 @@ const{ST,ID,T,esc,$,get,pjDoc,renderPage,files,sortable,PL}=X;
 const MODE={reorder:'order',delete:'del',rotate:'rot',split:'sel',reverse:'rev',first:'first',oddeven:'oe',blank:'slot'};
 
 const BIG=['sign','crop','watermark','numbers'];
-const LJ={};const chunk=n=>LJ[n]||(LJ[n]=new Promise((ok,no)=>{const s=document.createElement('script');s.src='/v-'+n+'.min.js?v=__BUILD__';s.onload=ok;s.onerror=()=>{delete LJ[n];no(new Error(T('Could not load the tool code. Check your connection and try again.','No se pudo cargar el código. Revisa tu conexión e inténtalo de nuevo.')))};document.head.append(s)}));
+const LJ={};const chunk=n=>LJ[n]||(LJ[n]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=__u('v-'+n+'.min.js?v=__BUILD__');s.onload=ok;s.onerror=()=>{delete LJ[n];no(new Error(T('Could not load the tool code. Check your connection and try again.','No se pudo cargar el código. Revisa tu conexión e inténtalo de nuevo.')))};document.head.append(s)}));
 window.__zoom=(...a)=>chunk('zoom').then(()=>window.__zoomImpl(...a));
 if(!(ID in MODE)&&!BIG.includes(ID)&&ID!=='viewer')return;
 const pv=document.createElement('div');pv.id='pv';pv.className='pv';$('#list').after(pv);document.documentElement.classList.add('pvtool');
