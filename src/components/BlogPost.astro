@@ -43,10 +43,22 @@ const tool = tools.find(x => x.id === d.tool);
 const related = (await allPosts()).filter(p => p.id.startsWith(lang+'/') && p.id !== post.id).sort((a,b)=>+pd(b).date-+pd(a).date).slice(0,3);
 const text = encodeURIComponent(d.title + ' - ' + d.description);
 const pageUrl = (Astro.site ? Astro.site.origin : 'https://unificarpdf.com') + path(lang, `blog/${slug}/`);
-const ld = { '@context':'https://schema.org','@type':'Article',headline:d.title,description:d.description,datePublished:iso(pd(post).date),dateModified:iso(pd(post).updated),inLanguage:loc,author:{'@type':'Organization',name:'UnificarPDF'},publisher:{'@type':'Organization',name:'UnificarPDF'},mainEntityOfPage:pageUrl };
+const abs = (u:string) => new URL(u, pageUrl).href;
+const home = new URL(path(lang), pageUrl).href;
+const img = d.thumbnail ? (/^https?:/.test(d.thumbnail) ? d.thumbnail : abs(asset(d.thumbnail))) : abs(asset('/img/logo-512.png'));
+const org = { '@type':'Organization', '@id':abs(path('es'))+'#org', name:'UnificarPDF', url:abs(path('es')), logo:{ '@type':'ImageObject', url:abs(asset('/img/logo-512.png')) } };
+const { date: published, updated: modified } = pd(post);
+const ld = { '@context':'https://schema.org', '@graph':[
+  org,
+  { '@type':'WebPage', '@id':pageUrl, url:pageUrl, name:d.title, description:d.description, inLanguage:loc, breadcrumb:{ '@id':pageUrl+'#breadcrumb' } },
+  { '@type':'BlogPosting', '@id':pageUrl+'#article', headline:d.title, description:d.description, image:[img], datePublished:published.toISOString(), dateModified:modified.toISOString(), inLanguage:loc, articleSection:catLabel(d.cat,lang), keywords:d.tags.map((x:string) => tagLabel(x,lang)).join(', '), wordCount:plain(post.body ?? '').split(' ').length, author:{ '@id':org['@id'] }, publisher:{ '@id':org['@id'] }, mainEntityOfPage:{ '@id':pageUrl } },
+  { '@type':'BreadcrumbList', '@id':pageUrl+'#breadcrumb', itemListElement:[
+    [t(lang,'home'), home], [t(lang,'blog'), abs(path(lang,'blog/'))], [catLabel(d.cat,lang), abs(path(lang,`category/${d.cat}/`))], [d.title, pageUrl]
+  ].map(([name,item], i) => ({ '@type':'ListItem', position:i+1, name, item })) }
+] };
 ---
 <Base lang={lang} image={d.thumbnail} alt={`blog/${slug}/`} active="blog" title={d.title} description={d.description}>
-<script type="application/ld+json" set:html={JSON.stringify(ld)}></script>
+<script type="application/ld+json" set:html={JSON.stringify(ld).replace(/</g,'\\u003c')}></script>
 <div class="sp" style={`--h:${hue};--s:${sat}%`}>
 <header class="sp-hero"><div class="sp-hd"><nav class="sp-cr" aria-label="Breadcrumb"><a href={path(lang)}>{t(lang,'home')}</a> / <a href={path(lang,'blog/')}>{t(lang,'blog')}</a> / <a href={path(lang,`category/${d.cat}/`)}>{catLabel(d.cat,lang)}</a></nav><h1>{d.title}</h1><p>{d.description}</p><small>{S(lang,'upd')} <time datetime={iso(pd(post).updated)}>{day(pd(post).updated)}</time> · {S(lang,'pub')} <time datetime={iso(pd(post).date)}>{day(pd(post).date)}</time> · {mins} {S(lang,'min')}</small></div>{d.thumbnail ? <div class="sp-img sp-photo"><img src={asset(d.thumbnail)} alt={d.title} width="1200" height="675" fetchpriority="high" /></div> : null}</header>
 <div class="sp-grid">
