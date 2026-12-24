@@ -1256,3 +1256,10 @@ a.chip{text-decoration:none;display:inline-flex;align-items:center}
 .sp-toc li:has(a.on)::marker{color:hsl(var(--h) 70% 40%);font-weight:700}
 :root[data-theme=dark] .sp-toc a.on,:root[data-theme=dark] .sp-toc li:has(a.on)::marker{color:hsl(var(--h) 85% 72%)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .sp-toc a.on,:root:not([data-theme=light]) .sp-toc li:has(a.on)::marker{color:hsl(var(--h) 85% 72%)}}
+
+/* phone and tablet: table of contents stays under the navbar while reading */
+@media(max-width:960px){
+  .sp-grid{display:flex;flex-direction:column;align-items:stretch}
+  .sp-grid>.sp-toc{position:sticky;top:calc(var(--nav,60px) + env(safe-area-inset-top,0px) + 6px);z-index:15;max-height:55vh;overflow:auto;box-shadow:0 6px 18px #0002}
+  .sp-body h2,.sp-body h3,.sp-body h4{scroll-margin-top:calc(var(--nav,60px) + 76px)}
+}

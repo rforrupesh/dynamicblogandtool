@@ -114,7 +114,7 @@ const ai=$('#ai');if(ai)ai.addEventListener('submit',e=>{e.preventDefault();cons
 (()=>{let wait=false;
   const spy=()=>{wait=false;
     const links=[...document.querySelectorAll('.sp-toc [data-toc]')];if(!links.length)return;
-    const line=(parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nav'))||60)+80;
+    const line=(parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nav'))||60)+90;
     let cur=links[0];
     for(const a of links){const h=document.getElementById(a.dataset.toc);if(h&&h.getBoundingClientRect().top<=line)cur=a}
     links.forEach(a=>{const on=a===cur;a.classList.toggle('on',on);on?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current')});
