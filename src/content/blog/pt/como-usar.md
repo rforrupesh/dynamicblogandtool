@@ -5,7 +5,8 @@ date: 2026-05-27
 category: "UnificarPDF"
 tool: merge
 thumbnail: /img/blog/como-usar-unificarpdf-com.webp
-tags: ["UnificarPDF"]
+cat: brand
+tags: [pdf, merge, free]
 ---
 **A edição de PDF com o UniFicarPDF é completamente anônima.** O processo começa quando um arquivo PDF é enviado para edição; assim que ele é processado e baixado, é excluído imediatamente. Para mais detalhes, a página "Privacidade em Resumo" traz uma explicação completa de como esse processo anônimo funciona. [É rápido, simples e seguro!](/pt/)
 ## Primeiros Passos

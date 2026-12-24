@@ -5,7 +5,8 @@ date: 2026-05-27
 category: "UnificarPDF"
 tool: merge
 thumbnail: /img/blog/como-usar-unificarpdf-com.webp
-tags: ["UnificarPDF"]
+cat: brand
+tags: [pdf, merge, free]
 ---
 **La modifica dei PDF con UniFicarPDF è completamente anonima.** Il processo inizia quando un file PDF viene caricato per la modifica; una volta elaborato e scaricato, viene immediatamente eliminato. Per ulteriori dettagli, la pagina "Privacy in Sintesi" fornisce una spiegazione completa di come funziona questo processo anonimo. [È rapido, semplice e sicuro!](/it/)
 

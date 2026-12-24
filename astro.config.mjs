@@ -27,6 +27,7 @@ export default defineConfig({
   markdown: { rehypePlugins: [rebase] },
   i18n: { defaultLocale: DEFAULT, locales: LOCALES, routing: { prefixDefaultLocale: false } },
   integrations: [sitemap({
+    filter: (page) => !/\/tags\//.test(page),
     i18n: { defaultLocale: DEFAULT, locales: Object.fromEntries(LOCALES.map(l => [l, l === 'es' ? 'es-CO' : l])) }
   })]
 });

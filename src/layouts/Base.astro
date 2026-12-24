@@ -11,9 +11,11 @@ import { tools, groups, tl } from '../i18n/tools';
 
 import { asset, absAsset } from '../i18n/asset';
 const { lang, title, description, alt = '', active = '', noindex = false, image = '' } = Astro.props;
-const _m = alt.match(/^blog\/([^/]+)\/$/);
-const _ids = _m ? new Set((await getCollection('blog')).map(p => p.id)) : null;
-const LANGS = _m ? LOCALES.filter(l => _ids.has(l + '/' + _m[1])) : LOCALES;
+const _m = alt.match(/^blog\/([^/]+)\/$/), _t = alt.match(/^(category|tags)\/([^/]+)\/$/);
+const _all = (_m || _t) ? await getCollection('blog') : [];
+const LANGS = _m ? LOCALES.filter(l => _all.some(p => p.id === l + '/' + _m[1]))
+  : _t ? LOCALES.filter(l => _all.some(p => p.id.startsWith(l + '/') && (_t[1] === 'category' ? p.data.cat === _t[2] : p.data.tags.includes(_t[2]))))
+  : LOCALES;
 const ogImg = absAsset(image || '/img/logo-512.png', Astro.site);
 const I:any = icons.I, FILL:any = icons.FILL, FILL2:any = icons.FILL2, GI:any = icons.GI, GFILL:any = icons.GFILL, SH:any = icons.SH;
 const origin = (Astro.site ? Astro.site.origin : 'https://unificarpdf.com');

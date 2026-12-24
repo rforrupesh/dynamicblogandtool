@@ -5,7 +5,8 @@ date: 2026-05-27
 category: "UnificarPDF"
 tool: merge
 thumbnail: /img/blog/como-usar-unificarpdf-com.webp
-tags: ["UnificarPDF"]
+cat: brand
+tags: [pdf, merge, free]
 ---
 **Die PDF-Bearbeitung mit UniFicarPDF erfolgt vollständig anonym.** Sobald Sie eine PDF-Datei hochladen, wird sie verarbeitet und nach dem Download automatisch gelöscht. Weitere Informationen finden Sie auf unserer Seite zum Datenschutz. [Schnell, einfach und sicher!](/de/)
 

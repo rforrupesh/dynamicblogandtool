@@ -5,7 +5,8 @@ date: 2026-04-28
 category: "UnificarPDF"
 tool: merge
 thumbnail: /img/blog/est-il-sur-de-televerser-des-fichiers-sur-unificarpdf.webp
-tags: ["UnificarPDF"]
+cat: brand
+tags: [privacy, security]
 ---
 Que se passe-t-il exactement avec vos fichiers lorsque vous utilisez notre site web ? Y a-t-il quelque chose à craindre ? La réponse courte est non, absolument rien. Cependant, nous préférons vous fournir davantage d’informations plutôt que de simplement répondre à la question. Voici pourquoi.
 

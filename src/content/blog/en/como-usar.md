@@ -5,7 +5,8 @@ date: 2026-05-27
 category: "UnificarPDF"
 tool: merge
 thumbnail: /img/blog/como-usar-unificarpdf-com.webp
-tags: ["UnificarPDF"]
+cat: brand
+tags: [pdf, merge, free]
 ---
 **PDF editing with UniFicarPDF is completely anonymous.** The process begins when a PDF file is uploaded for editing; once it has been processed and downloaded, it is immediately deleted. For more details, the “Privacy at a Glance” page provides a complete explanation of how this anonymous process works. [It's fast, simple, and secure!](/en/)
 

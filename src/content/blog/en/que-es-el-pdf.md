@@ -5,7 +5,8 @@ date: 2026-04-28
 category: "Guide"
 tool: merge
 thumbnail: /img/blog/que-es-el-pdf.webp
-tags: ["Guide"]
+cat: guide
+tags: [pdf, basics]
 ---
 PDF stands for Portable Document Format. Adobe created it in 1993, and the name itself explains everything: the document is portable. It looks the same on your screen, on your colleague’s screen, on a printer in another country, or on a phone from five years ago. The file carries everything it needs to display correctly and does not depend on anything installed on your device.
 

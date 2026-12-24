@@ -5,7 +5,8 @@ date: 2026-04-28
 category: "UnificarPDF"
 tool: merge
 thumbnail: /img/blog/is-it-safe-to-upload-files-to-unificarpdf.webp
-tags: ["UnificarPDF"]
+cat: brand
+tags: [privacy, security]
 ---
 Web sitemizi kullandığınızda dosyalarınıza tam olarak ne olur? Endişelenmeniz gereken bir durum var mı? Kısa cevap: Hayır, kesinlikle yok. Ancak yalnızca kısa bir cevap vermek yerine, dosyalarınızın nasıl korunduğunu ayrıntılı olarak açıklamayı tercih ediyoruz.
 

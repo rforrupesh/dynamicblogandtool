@@ -5,7 +5,8 @@ date: 2026-04-28
 category: "UnificarPDF"
 tool: merge
 thumbnail: /img/blog/is-it-safe-to-upload-files-to-unificarpdf.webp
-tags: ["UnificarPDF"]
+cat: brand
+tags: [privacy, security]
 ---
 Mi történik pontosan a fájljaival, amikor weboldalunkat használja? Van ok az aggodalomra? A rövid válasz: nem, egyáltalán nincs. Ugyanakkor szeretnénk ennél részletesebb magyarázatot adni, nem csupán egy egyszerű választ. Íme, miért.
 

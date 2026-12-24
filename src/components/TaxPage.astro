@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import PostCard from './PostCard.astro';
+import { getCollection } from 'astro:content';
+import { pd } from '../i18n/postdates';
+import { path, t } from '../i18n/ui';
+import { catLabel, tagLabel, WORD } from '../i18n/taxonomy';
+const { lang, kind, key } = Astro.props;   // kind: 'category' | 'tags'
+const posts = (await getCollection('blog')).filter(p => p.id.startsWith(lang + '/') && (kind === 'category' ? p.data.cat === key : p.data.tags.includes(key))).sort((a,b)=>+pd(b).date-+pd(a).date);
+const label = kind === 'category' ? catLabel(key, lang) : tagLabel(key, lang);
+const word = kind === 'category' ? WORD[lang].cat : WORD[lang].tag;
+---
+<Base lang={lang} alt={`${kind}/${key}/`} active="blog" title={`${label} · ${t(lang,'blog')}`} description={posts[0]?.data.description} noindex={kind === 'tags'}>
+<header><p class="sub"><a href={path(lang,'blog/')}>{t(lang,'blog')}</a> / {word}</p><h1>{kind === 'tags' ? '#' : ''}{label}</h1></header>
+<div class="grid tax">{posts.map(p => <PostCard lang={lang} post={p} />)}</div>
+</Base>

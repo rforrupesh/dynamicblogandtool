@@ -5,7 +5,8 @@ date: 2026-04-28
 category: "Rehber"
 tool: merge
 thumbnail: /img/blog/que-es-el-pdf.webp
-tags: ["Rehber"]
+cat: guide
+tags: [pdf, basics]
 ---
 PDF, **Portable Document Format** (Taşınabilir Belge Biçimi) anlamına gelir. Adobe tarafından 1993 yılında geliştirilmiştir ve adı aslında her şeyi açıklar: belge taşınabilirdir. Bilgisayarınızda, iş arkadaşınızın ekranında, başka bir ülkedeki yazıcıda veya beş yıllık bir telefonda aynı şekilde görünür. Dosya, doğru görüntülenmesi için gereken her şeyi içinde taşır ve cihazınızda yüklü olan herhangi bir yazılıma bağlı değildir.
 

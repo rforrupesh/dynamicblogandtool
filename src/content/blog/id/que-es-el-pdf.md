@@ -5,7 +5,8 @@ date: 2026-04-28
 category: "Panduan"
 tool: merge
 thumbnail: /img/blog/que-es-el-pdf.webp
-tags: ["Panduan"]
+cat: guide
+tags: [pdf, basics]
 ---
 PDF adalah singkatan dari **Portable Document Format**. Adobe menciptakan format ini pada tahun 1993, dan namanya sendiri sudah menjelaskan fungsinya: dokumen ini bersifat portabel. Tampilan file PDF akan tetap sama di layar Anda, di layar rekan kerja Anda, pada printer di negara lain, atau bahkan di ponsel yang berusia beberapa tahun. File ini menyimpan semua yang diperlukan agar dapat ditampilkan dengan benar dan tidak bergantung pada perangkat lunak atau pengaturan yang terpasang di perangkat Anda.
 

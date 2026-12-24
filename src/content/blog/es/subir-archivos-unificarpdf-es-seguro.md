@@ -5,7 +5,8 @@ date: 2026-04-28
 category: "UnificarPDF"
 tool: merge
 thumbnail: /img/blog/subir-archivos-unificarpdf-es-seguro.webp
-tags: ["UnificarPDF"]
+cat: brand
+tags: [privacy, security]
 ---
 > Si te preguntas si UniFicarPDF es seguro, la respuesta es sí: lo es. Tus archivos no se suben a nuestros servidores; se procesan directamente en tu dispositivo local. Por lo tanto, ya sea que utilices UniFicarPDF para combinar, dividir o editar archivos PDF, tus documentos permanecen en tu dispositivo.
 

@@ -5,7 +5,8 @@ date: 2026-10-22
 category: "Consejos"
 tool: merge
 thumbnail: /img/blog/7-free-study-apps.webp
-tags: ["Consejos"]
+cat: tips
+tags: [study, productivity]
 ---
 Hubo una época en la que necesitaba ayuda para organizar mejor mis estudios. Por eso, empecé a buscar aplicaciones y sitios web que me ayudaran a organizar mis tareas y mejorar mi productividad. Con el tiempo, mi rendimiento académico mejoró bastante.
 

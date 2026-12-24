@@ -1,0 +1,11 @@
+---
+import TaxPage from '../../../components/TaxPage.astro';
+import { getCollection } from 'astro:content';
+import { LOCALES, DEFAULT } from '../../../i18n/config.mjs';
+export async function getStaticPaths() {
+  const posts = await getCollection('blog');
+  return LOCALES.filter(l => l !== DEFAULT).flatMap(lang => [...new Set(posts.filter(p => p.id.startsWith(lang + '/')).flatMap(p => p.data.tags))].map(key => ({ params: { lang, key } })));
+}
+const { lang, key } = Astro.params;
+---
+<TaxPage lang={lang} kind="tags" key={key} />

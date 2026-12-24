@@ -5,7 +5,8 @@ date: 2026-04-28
 category: "Leitfaden"
 tool: merge
 thumbnail: /img/blog/pdf-vs-word.webp
-tags: ["Leitfaden"]
+cat: guide
+tags: [pdf, word, formats]
 ---
 PDF und Word gehören zu den wichtigsten Dateiformaten für die Verwaltung von Texten und Multimedia-Inhalten. Beide haben sich zu leistungsstarken und zuverlässigen Dokumentformaten entwickelt, die täglich von Millionen Menschen genutzt werden. Seit den Anfängen, als Microsoft Word hauptsächlich zum Erstellen und Bearbeiten von Dokumenten diente und PDF vor allem für die Verteilung fertiger Dokumente verwendet wurde, haben sich beide Formate erheblich weiterentwickelt.
 

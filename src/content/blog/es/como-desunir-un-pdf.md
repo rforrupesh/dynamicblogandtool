@@ -5,7 +5,8 @@ date: 2026-10-22
 category: "Guía"
 tool: split
 thumbnail: /img/blog/como-desunir-un-pdf.webp
-tags: ["Guía"]
+cat: guide
+tags: [pdf, split]
 ---
 Unir varios PDF en un solo archivo es práctico, pero a veces necesitas separarlos de nuevo. Puede que hayas combinado apuntes, facturas o informes y ahora quieras tener cada documento por separado.
 

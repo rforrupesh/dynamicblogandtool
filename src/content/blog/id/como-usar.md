@@ -5,7 +5,8 @@ date: 2026-04-28
 category: "UnificarPDF"
 tool: merge
 thumbnail: /img/blog/como-usar-unificarpdf-com.webp
-tags: ["UnificarPDF"]
+cat: brand
+tags: [pdf, merge, free]
 ---
 **Mengedit PDF dengan UniFicarPDF sepenuhnya anonim.** Proses dimulai saat Anda mengunggah file PDF untuk diproses. Setelah file selesai diproses dan diunduh, file tersebut akan segera dihapus. Untuk informasi lebih lanjut, kunjungi halaman "Privasi Sekilas" yang menjelaskan bagaimana proses anonim ini bekerja. **Cepat, mudah, dan aman!**
 

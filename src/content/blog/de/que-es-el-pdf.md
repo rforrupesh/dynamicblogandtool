@@ -5,7 +5,8 @@ date: 2026-04-28
 category: "Leitfaden"
 tool: merge
 thumbnail: /img/blog/que-es-el-pdf.webp
-tags: ["Leitfaden"]
+cat: guide
+tags: [pdf, basics]
 ---
 PDF steht für **Portable Document Format**. Adobe entwickelte dieses Dateiformat im Jahr 1993. Der Name beschreibt seinen Zweck bereits sehr gut: Ein Dokument bleibt portabel. Es sieht auf Ihrem Computer genauso aus wie auf dem Bildschirm eines Kollegen, auf einem Drucker in einem anderen Land oder auf einem Smartphone von vor fünf Jahren. Alle benötigten Informationen sind direkt in der Datei enthalten, sodass sie unabhängig von installierter Software korrekt dargestellt wird.
 

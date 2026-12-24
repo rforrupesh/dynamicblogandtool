@@ -5,7 +5,8 @@ date: 2026-05-27
 category: "UnificarPDF"
 tool: merge
 thumbnail: /img/blog/como-usar-unificarpdf-com.webp
-tags: ["UnificarPDF"]
+cat: brand
+tags: [pdf, merge, free]
 ---
 **UniFicarPDF ile PDF düzenleme tamamen anonimdir.** İşlem, PDF dosyanızı yüklediğiniz anda başlar. Dosya işlendiğinde ve indirildiğinde, sunucudan hemen silinir. Daha fazla bilgi için **“Bir Bakışta Gizlilik”** sayfasında bu anonim işlem sürecinin nasıl çalıştığını ayrıntılı olarak öğrenebilirsiniz. [Hızlı, basit ve güvenlidir!](/tr/)
 

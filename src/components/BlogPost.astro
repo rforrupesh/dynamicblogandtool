@@ -1,5 +1,6 @@
 ---
 import { pd } from '../i18n/postdates';
+import { catLabel, tagLabel } from '../i18n/taxonomy';
 import { asset } from '../i18n/asset';
 import Base from '../layouts/Base.astro';
 import PostCard from './PostCard.astro';
@@ -48,14 +49,14 @@ const ld = { '@context':'https://schema.org','@type':'Article',headline:d.title,
 <Base lang={lang} image={d.thumbnail} alt={`blog/${slug}/`} active="blog" title={d.title} description={d.description}>
 <script type="application/ld+json" set:html={JSON.stringify(ld)}></script>
 <div class="sp" style={`--h:${hue};--s:${sat}%`}>
-<header class="sp-hero"><div class="sp-hd"><nav class="sp-cr" aria-label="Breadcrumb"><a href={path(lang)}>{t(lang,'home')}</a> / <a href={path(lang,'blog/')}>{t(lang,'blog')}</a> / <a href={path(lang,'blog/') + '?tag=' + encodeURIComponent(d.category)}>{d.category}</a></nav><h1>{d.title}</h1><p>{d.description}</p><small>{S(lang,'upd')} <time datetime={iso(pd(post).updated)}>{day(pd(post).updated)}</time> · {S(lang,'pub')} <time datetime={iso(pd(post).date)}>{day(pd(post).date)}</time> · {mins} {S(lang,'min')}</small></div>{d.thumbnail ? <div class="sp-img sp-photo"><img src={asset(d.thumbnail)} alt={d.title} width="1200" height="675" fetchpriority="high" /></div> : null}</header>
+<header class="sp-hero"><div class="sp-hd"><nav class="sp-cr" aria-label="Breadcrumb"><a href={path(lang)}>{t(lang,'home')}</a> / <a href={path(lang,'blog/')}>{t(lang,'blog')}</a> / <a href={path(lang,`category/${d.cat}/`)}>{catLabel(d.cat,lang)}</a></nav><h1>{d.title}</h1><p>{d.description}</p><small>{S(lang,'upd')} <time datetime={iso(pd(post).updated)}>{day(pd(post).updated)}</time> · {S(lang,'pub')} <time datetime={iso(pd(post).date)}>{day(pd(post).date)}</time> · {mins} {S(lang,'min')}</small></div>{d.thumbnail ? <div class="sp-img sp-photo"><img src={asset(d.thumbnail)} alt={d.title} width="1200" height="675" fetchpriority="high" /></div> : null}</header>
 <div class="sp-grid">
 <details class="sp-toc" open><summary>{S(lang,'toc')}</summary><ol>{toc.map((h:any) => <li><a href={'#'+h.slug} data-toc={h.slug}>{h.text}</a></li>)}</ol></details>
 <article class="sp-body">
 {keys.length > 0 && <div class="sp-key"><h2>{S(lang,'keys')}</h2><ul>{keys.map(k => <li>{k}</li>)}</ul></div>}
 <Content />
 {tool && <div><a class="btn btn-primary" href={path(lang,`tools/${tool.id}/`)}><Fragment set:html={I[tool.id]} /> {tl(tool,lang).n}</a></div>}
-<hr><div class="sp-meta"><span><i>{S(lang,'by')}</i><span class="avatar" aria-hidden="true">P</span><b>{S(lang,'author')}</b></span><span><i>{S(lang,'cat')}</i><a href={path(lang,'blog/') + '?tag=' + encodeURIComponent(d.category)}>{d.category}</a></span><span><i>{S(lang,'tags')}</i>{d.tags.map((x:string) => <a href={path(lang,'blog/') + '?tag=' + encodeURIComponent(x)}>#{x}</a>)}</span></div>
+<hr><div class="sp-meta"><span><i>{S(lang,'by')}</i><span class="avatar" aria-hidden="true">P</span><b>{S(lang,'author')}</b></span><span><i>{S(lang,'cat')}</i><a href={path(lang,`category/${d.cat}/`)}>{catLabel(d.cat,lang)}</a></span><span><i>{S(lang,'tags')}</i>{d.tags.map((x:string) => <a href={path(lang,`tags/${x}/`)}>#{tagLabel(x,lang)}</a>)}</span></div>
 </article>
 <div class="sp-share"><b>{S(lang,'share')}</b><div><a href={`https://wa.me/?text=${text}%20${encodeURIComponent(pageUrl)}`} target="_blank" rel="noopener" aria-label="WhatsApp" set:html={SH.wa}></a><a href={`https://twitter.com/intent/tweet?text=${text}&url=${encodeURIComponent(pageUrl)}`} target="_blank" rel="noopener" aria-label="X" set:html={SH.x}></a><button data-copy={pageUrl} aria-label={S(lang,'copy')} set:html={SH.link}></button></div></div>
 </div>

@@ -5,7 +5,8 @@ date: 2026-04-28
 category: "Rehber"
 tool: merge
 thumbnail: /img/blog/pdf-vs-word.webp
-tags: ["Rehber"]
+cat: guide
+tags: [pdf, word, formats]
 ---
 PDF ve Word, metin ve multimedya içeriklerini yönetmek için en yaygın kullanılan dosya formatlarından ikisidir. Her ikisi de milyonlarca kişi tarafından her gün kullanılan güçlü ve güvenilir belge formatlarıdır. Ancak zaman içinde önemli ölçüde geliştiler. Eskiden Word yalnızca içerik oluşturma ve düzenleme için, PDF ise belgeleri paylaşmak ve son hâliyle sunmak için kullanılıyordu.
 

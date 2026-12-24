@@ -5,7 +5,8 @@ date: 2026-04-28
 category: "Panduan"
 tool: merge
 thumbnail: /img/blog/pdf-vs-word.webp
-tags: ["Panduan"]
+cat: guide
+tags: [pdf, word, formats]
 ---
 PDF dan Word adalah dua jenis file paling penting untuk mengelola konten teks dan multimedia. Keduanya kini dikenal sebagai format dokumen yang kuat dan dapat diandalkan dengan berbagai fitur yang digunakan oleh jutaan orang setiap hari. Namun, keduanya telah berkembang jauh sejak masa ketika Word dibuat terutama untuk membuat dan mengedit konten, sedangkan PDF hanya digunakan untuk distribusi dan presentasi akhir.
 

@@ -5,7 +5,8 @@ date: 2026-04-28
 category: "Guida"
 tool: merge
 thumbnail: /img/blog/pdf-vs-word.webp
-tags: ["Guida"]
+cat: guide
+tags: [pdf, word, formats]
 ---
 PDF e Word sono due dei tipi di file più importanti per la gestione di contenuti testuali e multimediali. Entrambi sono oggi riconosciuti come formati di documento potenti e affidabili, con una varietà di funzionalità utilizzate ogni giorno da milioni di persone. Tuttavia, hanno fatto molta strada dai tempi in cui Word era creato esclusivamente per la creazione e la modifica di contenuti, e il PDF veniva utilizzato solo per la distribuzione e la presentazione finale.
 

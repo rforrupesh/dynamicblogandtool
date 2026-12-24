@@ -5,7 +5,8 @@ date: 2026-04-28
 category: "UnificarPDF"
 tool: merge
 thumbnail: /img/blog/is-it-safe-to-upload-files-to-unificarpdf.webp
-tags: ["UnificarPDF"]
+cat: brand
+tags: [privacy, security]
 ---
 Apa yang sebenarnya terjadi pada file Anda saat menggunakan situs web kami? Apakah ada sesuatu yang perlu Anda khawatirkan? Jawaban singkatnya adalah tidak, sama sekali tidak. Namun, kami lebih memilih memberikan informasi lengkap daripada hanya menjawab pertanyaan tersebut. Berikut alasannya.
 

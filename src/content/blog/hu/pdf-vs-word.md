@@ -5,7 +5,8 @@ date: 2026-04-28
 category: "Útmutató"
 tool: merge
 thumbnail: /img/blog/pdf-vs-word.webp
-tags: ["Útmutató"]
+cat: guide
+tags: [pdf, word, formats]
 ---
 A PDF és a Word a szöveges és multimédiás tartalmak kezelésének két legfontosabb fájlformátuma. Mindkettő megbízható és sokoldalú dokumentumformátummá vált, amelyet emberek milliói használnak nap mint nap. Azonban sokat fejlődtek azóta, hogy a Word kizárólag dokumentumok létrehozására és szerkesztésére szolgált, míg a PDF-et csupán megosztásra és végleges bemutatásra használták.
 

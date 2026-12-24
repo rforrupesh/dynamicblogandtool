@@ -5,7 +5,8 @@ date: 2026-10-22
 category: "Guía"
 tool: merge
 thumbnail: /img/blog/convertir-pdf-a-markdown.webp
-tags: ["Guía"]
+cat: guide
+tags: [pdf, markdown, convert]
 ---
 Los archivos PDF son útiles para compartir documentos, pero editar su contenido puede ser complicado. Si quieres utilizar ese texto en un blog, una página web o un proyecto de GitHub, convertir PDF a Markdown puede ayudarte.
 

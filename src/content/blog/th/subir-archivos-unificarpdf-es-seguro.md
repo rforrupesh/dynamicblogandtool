@@ -5,7 +5,8 @@ date: 2026-04-28
 category: "UnificarPDF"
 tool: merge
 thumbnail: /img/blog/is-it-safe-to-upload-files-to-unificarpdf.webp
-tags: ["UnificarPDF"]
+cat: brand
+tags: [privacy, security]
 ---
 ไฟล์ของคุณจะเกิดอะไรขึ้นเมื่อใช้งาน UniFicarPDF? มีใครสามารถดูเอกสารของคุณได้หรือไม่? ข่าวดีก็คือ ไฟล์ของคุณจะอยู่บนอุปกรณ์ของคุณเสมอ UniFicarPDF ประมวลผลไฟล์ PDF โดยตรงในเบราว์เซอร์ของคุณ ดังนั้นเอกสารของคุณจะไม่ถูกอัปโหลดไปยังเซิร์ฟเวอร์ของเรา
 

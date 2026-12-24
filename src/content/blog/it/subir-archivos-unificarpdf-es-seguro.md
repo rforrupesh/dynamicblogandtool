@@ -5,7 +5,8 @@ date: 2026-04-28
 category: "UnificarPDF"
 tool: merge
 thumbnail: /img/blog/is-it-safe-to-upload-files-to-unificarpdf.webp
-tags: ["UnificarPDF"]
+cat: brand
+tags: [privacy, security]
 ---
 Cosa succede esattamente ai tuoi file quando utilizzi il nostro sito web? C'è qualcosa di cui dovresti preoccuparti? La risposta breve è no, assolutamente no. Tuttavia, preferiamo fornire maggiori informazioni invece di limitarci a una semplice risposta. Ecco perché.
 

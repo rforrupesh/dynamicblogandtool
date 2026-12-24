@@ -5,7 +5,8 @@ date: 2026-04-28
 category: "Guía"
 tool: merge
 thumbnail: /img/blog/que-es-el-pdf.webp
-tags: ["Guía"]
+cat: guide
+tags: [pdf, basics]
 ---
 PDF significa Formato de Documento Portátil. Adobe lo creó en 1993, y el nombre es toda la explicación: el documento es portátil. Se ve igual en tu pantalla, en la pantalla de tu colega, en una impresora en otro país o en un teléfono de hace cinco años. El archivo lleva todo lo que necesita para mostrarse correctamente y no depende de nada que tengas instalado.
 

@@ -5,7 +5,8 @@ date: 2026-10-22
 category: "Consejos"
 tool: merge
 thumbnail: /img/blog/herramienta-gestion-documental-legal.webp
-tags: ["Consejos"]
+cat: tips
+tags: [documents, security, productivity]
 ---
 Los equipos legales trabajan con contratos y documentos confidenciales todos los días. Una herramienta de gestión documental puede facilitar su trabajo, pero antes de elegir una, es importante comprobar cómo protege los archivos.
 

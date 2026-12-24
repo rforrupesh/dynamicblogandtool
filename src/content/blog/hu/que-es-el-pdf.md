@@ -5,7 +5,8 @@ date: 2026-04-28
 category: "Útmutató"
 tool: merge
 thumbnail: /img/blog/que-es-el-pdf.webp
-tags: ["Útmutató"]
+cat: guide
+tags: [pdf, basics]
 ---
 A PDF a **Portable Document Format** rövidítése. Az Adobe hozta létre 1993-ban, és már a neve is elárulja a lényegét: a dokumentum hordozható. Ugyanúgy jelenik meg a te képernyődön, a kollégád számítógépén, egy másik ország nyomtatóján vagy akár egy öt évvel ezelőtti telefonon is. A fájl minden szükséges elemet tartalmaz a helyes megjelenítéshez, ezért nem függ attól, hogy milyen programok vannak telepítve az eszközödre.
 
