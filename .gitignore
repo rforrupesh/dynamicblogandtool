@@ -2,3 +2,4 @@ node_modules
 dist
 .astro
 src/data/post-dates.json
+public/img/blog/r/
