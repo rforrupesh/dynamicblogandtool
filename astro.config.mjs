@@ -24,6 +24,7 @@ const rebase = () => (tree) => {
 export default defineConfig({
   site, base,
   trailingSlash: 'always',
+  build: { inlineStylesheets: 'always' },   // no render-blocking CSS request
   markdown: { rehypePlugins: [rebase] },
   i18n: { defaultLocale: DEFAULT, locales: LOCALES, routing: { prefixDefaultLocale: false } },
   integrations: [sitemap({
