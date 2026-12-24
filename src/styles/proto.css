@@ -1263,3 +1263,11 @@ a.chip{text-decoration:none;display:inline-flex;align-items:center}
   .sp-grid>.sp-toc{position:sticky;top:calc(var(--nav,60px) + env(safe-area-inset-top,0px) + 6px);z-index:15;max-height:55vh;overflow:auto;box-shadow:0 6px 18px #0002}
   .sp-body h2,.sp-body h3,.sp-body h4{scroll-margin-top:calc(var(--nav,60px) + 76px)}
 }
+
+/* current heading inside the table-of-contents bar (phone and tablet) */
+.sp-now{display:none}
+@media(max-width:960px){
+  .sp-toc summary>span{min-width:0;flex:1}
+  .sp-toc summary::after{flex:none;margin-left:12px}
+  .sp-toc:not([open]) .sp-now:not(:empty){display:block;margin-top:4px;font-style:normal;font-size:14px;letter-spacing:0;text-transform:none;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}

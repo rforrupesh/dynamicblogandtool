@@ -118,6 +118,9 @@ const ai=$('#ai');if(ai)ai.addEventListener('submit',e=>{e.preventDefault();cons
     let cur=links[0];
     for(const a of links){const h=document.getElementById(a.dataset.toc);if(h&&h.getBoundingClientRect().top<=line)cur=a}
     links.forEach(a=>{const on=a===cur;a.classList.toggle('on',on);on?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current')});
+    // phone: the closed bar shows the heading being read (empty until the first one is reached)
+    const now=document.querySelector('.sp-now'),h=document.getElementById(cur.dataset.toc);
+    if(now){const text=h&&h.getBoundingClientRect().top<=line?cur.textContent:'';if(now.textContent!==text)now.textContent=text}
   };
   // capture: also catches scrolling inside an inner container
   addEventListener('scroll',()=>{if(!wait){wait=true;requestAnimationFrame(spy)}},{capture:true,passive:true});

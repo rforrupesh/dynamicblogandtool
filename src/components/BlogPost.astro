@@ -70,7 +70,7 @@ const ld = { '@context':'https://schema.org', '@graph':[
 <div class="sp" style={`--h:${hue};--s:${sat}%`}>
 <header class="sp-hero"><div class="sp-hd"><nav class="sp-cr" aria-label="Breadcrumb"><a href={path(lang)}>{t(lang,'home')}</a> / <a href={path(lang,'blog/')}>{t(lang,'blog')}</a> / <a href={path(lang,`category/${d.cat}/`)}>{catLabel(d.cat,lang)}</a></nav><h1>{d.title}</h1><p>{d.description}</p><small>{S(lang,'upd')} <time datetime={iso(pd(post).updated)}>{day(pd(post).updated)}</time> · {S(lang,'pub')} <time datetime={iso(pd(post).date)}>{day(pd(post).date)}</time> · {mins} {S(lang,'min')}</small></div>{d.thumbnail ? <div class="sp-img sp-photo"><img src={asset(d.thumbnail)} srcset={srcset(d.thumbnail)} sizes="(max-width: 720px) 100vw, 660px" alt={d.title} width="1200" height="675" fetchpriority="high" /></div> : null}</header>
 <div class="sp-grid">
-<details class="sp-toc" open><summary>{S(lang,'toc')}</summary><ol>{toc.map((h:any) => <li><a href={'#'+h.slug} data-toc={h.slug}>{h.text}</a></li>)}</ol></details>
+<details class="sp-toc" open><summary><span>{S(lang,'toc')}<em class="sp-now"></em></span></summary><ol>{toc.map((h:any) => <li><a href={'#'+h.slug} data-toc={h.slug}>{h.text}</a></li>)}</ol></details>
 <article class="sp-body">
 {keys.length > 0 && <div class="sp-key"><h2>{S(lang,'keys')}</h2><ul>{keys.map(k => <li>{k}</li>)}</ul></div>}
 <Content />
