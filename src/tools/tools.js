@@ -240,10 +240,14 @@ R.images=async()=>{const pj=await PJ();const doc=await pjDoc(files[0]);const out
 /* ---------- UI ---------- */
 /* drag to reorder: the card lifts out of the grid and follows the pointer; a dashed slot shows where it will land, neighbours slide aside (FLIP) */
 function sortable(box,itemSel,handleSel,done,vert){
+ /* touch: a swipe on a card scrolls; hold it (or use the ⠿ grip) to drag */
+ let held=false;
+ box.addEventListener('touchmove',e=>{if(held)e.preventDefault()},{passive:false});
+ box.addEventListener('contextmenu',e=>{if(e.target.closest(handleSel))e.preventDefault()});
  box.addEventListener('pointerdown',e=>{
   const h=e.target.closest(handleSel);if(!h||!box.contains(h))return;if(e.pointerType==='mouse'&&e.button!==0)return;const it=h.closest(itemSel);if(!it||it.parentElement!==box)return;
-  e.preventDefault();
-  const r0=it.getBoundingClientRect(),gx=e.clientX-r0.left,gy=e.clientY-r0.top;let ev=e,raf=0,moved=false,ph=null,vy=0,vx=0,ay=0,ax=0,last=0;
+  const hold=e.pointerType!=='mouse'&&!h.closest('.grip');if(!hold)e.preventDefault();held=!hold;let timer=0;
+  let r0=it.getBoundingClientRect(),gx=e.clientX-r0.left,gy=e.clientY-r0.top;let ev=e,raf=0,moved=false,ph=null,vy=0,vx=0,ay=0,ax=0,last=0;
   const items=()=>[...box.children].filter(c=>c!==it&&(c===ph||c.matches(itemSel)));
   const pos=()=>{it.style.transform=`translate3d(${ev.clientX-gx}px,${ev.clientY-gy}px,0) scale(1.03)`};
   const start=()=>{moved=true;const cs=getComputedStyle(it);ph=document.createElement('div');ph.className='phold';ph.style.cssText=`width:${r0.width}px;height:${r0.height}px;flex:${cs.flex};min-width:0`;box.insertBefore(ph,it);
@@ -259,13 +263,16 @@ function sortable(box,itemSel,handleSel,done,vert){
     if(!ty&&Math.abs(vy)<12)vy=0;if(!tx&&Math.abs(vx)<12)vx=0;
     ay+=vy*dt/1000;ax+=vx*dt/1000;const sy=Math.trunc(ay),sx=Math.trunc(ax);ay-=sy;ax-=sx;if(sy)scrollBy({top:sy,behavior:'instant'});if(sx)box.scrollTo({left:box.scrollLeft+sx,behavior:'instant'});
     if(ty||tx||vy||vx)raf=requestAnimationFrame(frame);else last=0};
-  const move=m=>{ev=m;if(!moved&&Math.hypot(m.clientX-e.clientX,m.clientY-e.clientY)<3)return;if(!moved)start();if(!raf)raf=requestAnimationFrame(frame)};
-  const up=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);cancelAnimationFrame(raf);
+  const move=m=>{if(m.pointerId!==e.pointerId)return;ev=m;
+   if(!held){if(Math.hypot(m.clientX-e.clientX,m.clientY-e.clientY)>8)up();return}
+   if(!moved&&Math.hypot(m.clientX-e.clientX,m.clientY-e.clientY)<3)return;if(!moved)start();if(!raf)raf=requestAnimationFrame(frame)};
+  const up=()=>{clearTimeout(timer);held=false;removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);cancelAnimationFrame(raf);
    if(!moved)return;const sw=x=>{x.stopPropagation();x.preventDefault()};addEventListener('click',sw,{capture:true,once:true});setTimeout(()=>removeEventListener('click',sw,true),60);
    const from=it.getBoundingClientRect();it.removeAttribute('style');it.classList.remove('dragging');ph.replaceWith(it);const to=it.getBoundingClientRect();
    it.animate([{transform:`translate(${from.left-to.left}px,${from.top-to.top}px) scale(1.03)`},{transform:'none'}],{duration:170,easing:'cubic-bezier(.2,.7,.3,1)'});
    done([...box.children].filter(c=>c.matches(itemSel)).map(c=>+c.dataset.idx))};
-  addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',up)})}
+  addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',up);
+  if(hold)timer=setTimeout(()=>{held=true;r0=it.getBoundingClientRect();start();pos();if(navigator.vibrate)navigator.vibrate(15)},350)})}
 const firstThumb=new WeakMap();
 async function fileThumb(f,el){
  if(/\.(jpe?g|png)$/i.test(f.name)){const im=new Image();im.alt='';im.src=URL.createObjectURL(f);el.append(im);return}
