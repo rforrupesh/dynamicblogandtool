@@ -1,0 +1,7 @@
+---
+import AuthorPage from '../../../components/AuthorPage.astro';
+import { authors } from '../../../i18n/authors';
+import { LOCALES, DEFAULT } from '../../../i18n/config.mjs';
+export function getStaticPaths() { return LOCALES.filter(l => l !== DEFAULT).flatMap(lang => Object.keys(authors).map(key => ({ params: { lang, key } }))); }
+---
+<AuthorPage lang={Astro.params.lang} author={Astro.params.key} />

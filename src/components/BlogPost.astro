@@ -1,6 +1,7 @@
 ---
 import { pd } from '../i18n/postdates';
 import { catLabel, tagLabel } from '../i18n/taxonomy';
+import { authorKey, authorName } from '../i18n/authors';
 import { asset } from '../i18n/asset';
 import Base from '../layouts/Base.astro';
 import PostCard from './PostCard.astro';
@@ -48,10 +49,11 @@ const home = new URL(path(lang), pageUrl).href;
 const img = d.thumbnail ? (/^https?:/.test(d.thumbnail) ? d.thumbnail : abs(asset(d.thumbnail))) : abs(asset('/img/logo-512.png'));
 const org = { '@type':'Organization', '@id':abs(path('es'))+'#org', name:'UnificarPDF', url:abs(path('es')), logo:{ '@type':'ImageObject', url:abs(asset('/img/logo-512.png')) } };
 const { date: published, updated: modified } = pd(post);
+const who = authorKey(post), authorLd = { '@type': who === 'team' ? 'Organization' : 'Person', name:authorName(who,lang), url:abs(path(lang,`author/${who}/`)) };
 const ld = { '@context':'https://schema.org', '@graph':[
   org,
   { '@type':'WebPage', '@id':pageUrl, url:pageUrl, name:d.title, description:d.description, inLanguage:loc, breadcrumb:{ '@id':pageUrl+'#breadcrumb' } },
-  { '@type':'BlogPosting', '@id':pageUrl+'#article', headline:d.title, description:d.description, image:[img], datePublished:published.toISOString(), dateModified:modified.toISOString(), inLanguage:loc, articleSection:catLabel(d.cat,lang), keywords:d.tags.map((x:string) => tagLabel(x,lang)).join(', '), wordCount:plain(post.body ?? '').split(' ').length, author:{ '@id':org['@id'] }, publisher:{ '@id':org['@id'] }, mainEntityOfPage:{ '@id':pageUrl } },
+  { '@type':'BlogPosting', '@id':pageUrl+'#article', headline:d.title, description:d.description, image:[img], datePublished:published.toISOString(), dateModified:modified.toISOString(), inLanguage:loc, articleSection:catLabel(d.cat,lang), keywords:d.tags.map((x:string) => tagLabel(x,lang)).join(', '), wordCount:plain(post.body ?? '').split(' ').length, author:authorLd, publisher:{ '@id':org['@id'] }, mainEntityOfPage:{ '@id':pageUrl } },
   { '@type':'BreadcrumbList', '@id':pageUrl+'#breadcrumb', itemListElement:[
     [t(lang,'home'), home], [t(lang,'blog'), abs(path(lang,'blog/'))], [catLabel(d.cat,lang), abs(path(lang,`category/${d.cat}/`))], [d.title, pageUrl]
   ].map(([name,item], i) => ({ '@type':'ListItem', position:i+1, name, item })) }
@@ -67,7 +69,7 @@ const ld = { '@context':'https://schema.org', '@graph':[
 {keys.length > 0 && <div class="sp-key"><h2>{S(lang,'keys')}</h2><ul>{keys.map(k => <li>{k}</li>)}</ul></div>}
 <Content />
 {tool && <div><a class="btn btn-primary" href={path(lang,`tools/${tool.id}/`)}><Fragment set:html={I[tool.id]} /> {tl(tool,lang).n}</a></div>}
-<hr><div class="sp-meta"><span><i>{S(lang,'by')}</i><span class="avatar" aria-hidden="true">P</span><b>{S(lang,'author')}</b></span><span><i>{S(lang,'cat')}</i><a href={path(lang,`category/${d.cat}/`)}>{catLabel(d.cat,lang)}</a></span><span><i>{S(lang,'tags')}</i>{d.tags.map((x:string) => <a href={path(lang,`tags/${x}/`)}>#{tagLabel(x,lang)}</a>)}</span></div>
+<hr><div class="sp-meta"><span><i>{S(lang,'by')}</i><span class="avatar" aria-hidden="true">P</span><a href={path(lang,`author/${authorKey(post)}/`)} rel="author"><b>{authorName(authorKey(post),lang)}</b></a></span><span><i>{S(lang,'cat')}</i><a href={path(lang,`category/${d.cat}/`)}>{catLabel(d.cat,lang)}</a></span><span><i>{S(lang,'tags')}</i>{d.tags.map((x:string) => <a href={path(lang,`tags/${x}/`)}>#{tagLabel(x,lang)}</a>)}</span></div>
 </article>
 <div class="sp-share"><b>{S(lang,'share')}</b><div><a href={`https://wa.me/?text=${text}%20${encodeURIComponent(pageUrl)}`} target="_blank" rel="noopener" aria-label="WhatsApp" set:html={SH.wa}></a><a href={`https://twitter.com/intent/tweet?text=${text}&url=${encodeURIComponent(pageUrl)}`} target="_blank" rel="noopener" aria-label="X" set:html={SH.x}></a><button data-copy={pageUrl} aria-label={S(lang,'copy')} set:html={SH.link}></button></div></div>
 </div>
