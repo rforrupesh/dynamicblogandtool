@@ -99,7 +99,10 @@ async function viewer(doc,token){
  const fw=(r,x,y)=>r===90?[1-y,x]:r===180?[1-x,1-y]:r===270?[y,1-x]:[x,y];
  const iv=(r,x,y)=>r===90?[y,1-x]:r===180?[1-x,1-y]:r===270?[1-y,x]:[x,y];
  const geo=p=>{const[w,h]=dim(p.pg),cw=fitW*Zv;return{cw,ch:cw*h/w,sc:cw/w}};
- const dOf=(p,it,g)=>{const a=it.pts.map(q=>{const[x,y]=fw(rot,q[0],q[1]);return[x*g.cw,y*g.ch]});if(a.length===1)a.push([a[0][0]+.01,a[0][1]]);return'M'+a.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L')};
+ const curve=(a,dp)=>{const f=v=>v.toFixed(dp);let d='M'+f(a[0][0])+' '+f(a[0][1]);
+  for(let i=1;i<a.length-1;i++)d+='Q'+f(a[i][0])+' '+f(a[i][1])+' '+f((a[i][0]+a[i+1][0])/2)+' '+f((a[i][1]+a[i+1][1])/2);
+  const z=a[a.length-1];return d+'L'+f(z[0])+' '+f(z[1])};
+ const dOf=(p,it,g)=>{const a=it.pts.map(q=>{const[x,y]=fw(rot,q[0],q[1]);return[x*g.cw,y*g.ch]});if(a.length===1)a.push([a[0][0]+.01,a[0][1]]);return curve(a,1)};
  const mkEl=(p,it,g)=>{
   if(it.t==='text'){const[a,b]=fw(rot,it.x,it.y),x=a*g.cw,y=b*g.ch,fs=it.s*g.sc,t=document.createElementNS(NS,'text');t.setAttribute('x',x);t.setAttribute('y',y+fs*.85);t.setAttribute('fill',it.c);t.setAttribute('font-size',fs);t.setAttribute('font-family','Helvetica, Arial, sans-serif');if(rot)t.setAttribute('transform',`rotate(${rot} ${x} ${y})`);
    it.txt.split('\n').forEach((l,i)=>{const s=document.createElementNS(NS,'tspan');s.setAttribute('x',x);s.setAttribute('dy',i?fs*1.2:0);s.textContent=l||' ';t.append(s)});t.style.whiteSpace='pre';return t}
@@ -116,7 +119,7 @@ async function viewer(doc,token){
  const dot=document.createElement('div');dot.className='brush';dot.hidden=true;rd.append(dot);
  const brush=(p,e)=>{const t=TS.tool;if(!t||t==='text'){dot.hidden=true;return}const d=t==='eraser'?20:Math.max(4,TS.sz[t]*geo(p).sc);
   dot.className='brush '+t;dot.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX}px;top:${e.clientY}px;--bc:${t==='eraser'?'transparent':TS.col[t]}`;dot.hidden=false};
- function bindAnn(p){const s=p.svg;let cur_=null,live=null;
+ function bindAnn(p){const s=p.svg;let cur_=null,live=null,tail=null,raf=0;
   s.addEventListener('pointerenter',e=>brush(p,e));s.addEventListener('pointerdown',e=>brush(p,e));s.addEventListener('pointermove',e=>brush(p,e));
   s.addEventListener('pointerleave',()=>dot.hidden=true);['pointerup','pointercancel'].forEach(k=>s.addEventListener(k,e=>{if(e.pointerType!=='mouse')dot.hidden=true}));
   const nrm=e=>{const r=s.getBoundingClientRect();return iv(rot,(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)};
@@ -133,9 +136,10 @@ async function viewer(doc,token){
    if(t==='eraser'){er=false;cur_='e';eraseAt(e);return}
    const g=geo(p);cur_={t,c:TS.col[t],w:TS.sz[t],pts:[nrm(e)]};live=mkEl(p,cur_,g);s.append(live)});
   s.addEventListener('pointermove',e=>{if(!cur_)return;if(cur_==='e'){eraseAt(e);return}
-   const q=nrm(e),l=cur_.pts[cur_.pts.length-1];if(Math.hypot(q[0]-l[0],q[1]-l[1])<.0006)return;cur_.pts.push(q);live.setAttribute('d',dOf(p,cur_,geo(p)))});
+   const co=e.getCoalescedEvents?e.getCoalescedEvents():[];for(const ev of co.length?co:[e]){const raw=nrm(ev),l=cur_.pts[cur_.pts.length-1];tail=raw;const q=[l[0]+(raw[0]-l[0])*.55,l[1]+(raw[1]-l[1])*.55];if(Math.hypot(q[0]-l[0],q[1]-l[1])>=.0012)cur_.pts.push(q)}
+   if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(cur_&&cur_!=='e')live.setAttribute('d',dOf(p,cur_,geo(p)))})});
   const end=()=>{if(!cur_)return;if(cur_==='e'){cur_=null;if(er){er=false;hpushA()}return}
-   p.ann.push(cur_);cur_=null;live=null;hpushA()};
+   if(tail)cur_.pts.push(tail);tail=null;live.setAttribute('d',dOf(p,cur_,geo(p)));p.ann.push(cur_);cur_=null;live=null;hpushA()};
   s.addEventListener('pointerup',end);s.addEventListener('pointercancel',end)}
  function startText(p,e){const r=p.el.getBoundingClientRect(),g=geo(p),x=e.clientX-r.left,y=e.clientY-r.top,[fx,fy]=iv(rot,x/g.cw,y/g.ch);
   const ta=document.createElement('textarea');ta.className='anntx';ta.rows=1;ta.spellcheck=false;ta.placeholder=T('Type…','Escribe…');
@@ -162,7 +166,7 @@ async function viewer(doc,token){
    for(const it of p.ann){
     if(it.t==='text'){const k=3,lines=it.txt.split('\n'),cv=document.createElement('canvas'),x=cv.getContext('2d'),f=`${it.s*k}px Helvetica, Arial, sans-serif`;x.font=f;const wd=Math.ceil(Math.max(...lines.map(l=>x.measureText(l).width))+4),ht=Math.ceil(lines.length*it.s*1.2*k+it.s*.3*k);cv.width=wd;cv.height=ht;x.font=f;x.fillStyle=it.c;x.textBaseline='alphabetic';lines.forEach((l,i)=>x.fillText(l,0,it.s*.85*k+i*it.s*1.2*k));
      const bl=await new Promise(r=>cv.toBlob(r,'image/png')),im=await d.embedPng(await bl.arrayBuffer()),[ax,ay]=mp(it.x,it.y+ht/k/dh);pgx.drawImage(im,{x:ax,y:ay,width:wd/k,height:ht/k,rotate:B.degrees(R)})}
-    else{const a=it.pts.map(q=>mp(q[0],q[1]));if(a.length===1)a.push([a[0][0]+.01,a[0][1]]);const dd='M'+a.map(q=>q[0].toFixed(2)+' '+(-q[1]).toFixed(2)).join('L');
+    else{const a=it.pts.map(q=>mp(q[0],q[1]));if(a.length===1)a.push([a[0][0]+.01,a[0][1]]);const dd=curve(a.map(q=>[q[0],-q[1]]),2);
      pgx.drawSvgPath(dd,{x:0,y:0,borderColor:rgb(it.c),borderWidth:it.w,borderOpacity:it.t==='hl'?.5:1,borderLineCap:B.LineCapStyle.Round,...(it.t==='hl'?{blendMode:B.BlendMode.Multiply}:{})})}}}
   return new Blob([await d.save()],{type:'application/pdf'})}
  rd.querySelector('#vdl').addEventListener('click',e=>{e.preventDefault();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
