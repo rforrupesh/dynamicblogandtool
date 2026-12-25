@@ -276,12 +276,14 @@ function sortable(box,itemSel,handleSel,done,vert){
   addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',up);
   if(hold)timer=setTimeout(()=>{held=true;r0=it.getBoundingClientRect();start();pos();if(navigator.vibrate)navigator.vibrate(15)},350)})}
 const firstThumb=new WeakMap();
-/* thumbnails are made small and a few at a time: full-size photos would fill a phone's memory */
-let thQ=Promise.resolve();
+/* thumbnails are made small, a few at a time: fast, and full-size photos never pile up in a phone's memory */
+const THN=Math.max(2,Math.min(PHONE?3:6,navigator.hardwareConcurrency||4));let thRun=0;const thQ=[];
+const thPump=()=>{while(thRun<THN&&thQ.length){thRun++;thQ.shift()().finally(()=>{thRun--;thPump()})}};
+const jpgURL=async c=>{const b=await toBlob(c,'image/jpeg',.72);c.width=c.height=0;return URL.createObjectURL(b)};
 async function makeThumb(f){
- if(/\.(jpe?g|png)$/i.test(f.name)){const bm=await createImageBitmap(f,{resizeWidth:360,resizeQuality:'medium',imageOrientation:'from-image'});const c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0);bm.close();const u=c.toDataURL('image/jpeg',.75);c.width=c.height=0;return u}
- const d=await pjDoc(f);const pg=await d.getPage(1);const v=pg.getViewport({scale:1});const{c}=await renderPage(d,1,Math.min(1,360/Math.max(v.width,v.height)));const u=c.toDataURL('image/jpeg',.75);c.width=c.height=0;return u}
-function thumbURL(f){let p=firstThumb.get(f);if(!p){p=thQ.then(()=>makeThumb(f));thQ=p.catch(()=>{}).then(()=>new Promise(r=>setTimeout(r,0)));p.catch(()=>firstThumb.delete(f));firstThumb.set(f,p)}return p}
+ if(/\.(jpe?g|png)$/i.test(f.name)){const bm=await createImageBitmap(f,{resizeWidth:320,resizeQuality:'low',imageOrientation:'from-image'});const c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0);bm.close();return jpgURL(c)}
+ const d=await pjDoc(f);const pg=await d.getPage(1);const v=pg.getViewport({scale:1});const{c}=await renderPage(d,1,Math.min(1,320/Math.max(v.width,v.height)));return jpgURL(c)}
+function thumbURL(f){let p=firstThumb.get(f);if(!p){p=new Promise((ok,no)=>{thQ.push(()=>makeThumb(f).then(ok,no))});p.catch(()=>firstThumb.delete(f));firstThumb.set(f,p);thPump()}return p}
 async function fileThumb(f,el){try{const u=await thumbURL(f);const im=new Image();im.alt='';im.decoding='async';im.src=u;el.append(im)}catch(e){}}
 const PVT=['viewer','reorder','delete','rotate','split','reverse','first','oddeven','blank','sign','crop','watermark','numbers'].includes(ID);
 /* undo / redo for the file list (remove, reorder, add, change) */

@@ -4,14 +4,14 @@ const MODE={reorder:'order',delete:'del',rotate:'rot',split:'sel',reverse:'rev',
 /* ---------- thumbnail grid ---------- */
 const queue=[];let running=0;const CACHE=new Map();
 const PHONE=matchMedia('(max-width:700px)').matches;
-function pump(){while(running<(PHONE?2:3)&&queue.length){const j=queue.shift();running++;j().catch(()=>{}).finally(()=>{running--;pump()})}}
+function pump(){while(running<3&&queue.length){const j=queue.shift();running++;j().catch(()=>{}).finally(()=>{running--;pump()})}}
 function lazyThumb(doc,i,box,token){
  const hit=CACHE.get(i);if(hit){const c=document.createElement('canvas');c.width=hit.width;c.height=hit.height;c.getContext('2d').drawImage(hit,0,0);const ar=c.width/c.height;c.style.aspectRatio=c.width+'/'+c.height;c.style.width=ar>=1?'100%':'auto';c.style.height=ar>=1?'auto':'100%';box.append(c);box.classList.add('ready');return}
  const io=new IntersectionObserver(es=>{if(!es[0].isIntersecting)return;io.disconnect();
   queue.push(async()=>{if(token!==G())return;const page=await doc.getPage(i+1);const vp0=page.getViewport({scale:1});const sc=(PHONE?170*Math.min(dpr,1.5):230*dpr)/Math.max(vp0.width,vp0.height);
    const vp=page.getViewport({scale:sc});const c=document.createElement('canvas');c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
    await page.render({canvasContext:ctx,viewport:vp}).promise;page.cleanup();CACHE.set(i,c);c.style.aspectRatio=c.width+'/'+c.height;const ar=c.width/c.height;
-   c.style.width=ar>=1?'100%':'auto';c.style.height=ar>=1?'auto':'100%';box.dataset.ar=ar;box.append(c);box.classList.add('ready');const th=box.closest('.th');if(th&&th._rot)th._rot()});pump()},{rootMargin:'300px'});
+   c.style.width=ar>=1?'100%':'auto';c.style.height=ar>=1?'auto':'100%';box.dataset.ar=ar;box.append(c);box.classList.add('ready');const th=box.closest('.th');if(th&&th._rot)th._rot()});pump()},{rootMargin:'700px'});
  io.observe(box)}
 async function grid(doc,token){
  const n=doc.numPages,mode=MODE[ID];
