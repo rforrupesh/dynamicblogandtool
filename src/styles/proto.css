@@ -890,7 +890,8 @@ input[type=range].thsize{width:110px;margin-left:auto;accent-color:var(--acc)}
 .zvb{display:flex;align-items:center;gap:6px;padding:10px 12px;color:#fff;background:#0006;flex:none}.zvb .zt{font-weight:600;font-size:14px}.zvb .zs{flex:1}.zvb .zp{min-width:48px;text-align:center;font-size:13px}.zvb .yb{color:#fff}
 .zst{flex:1;position:relative;overflow:hidden;touch-action:none;cursor:grab;user-select:none}.zst:active{cursor:grabbing}.zc{position:absolute;left:0;top:0;background:#fff;box-shadow:0 8px 40px #0008;will-change:transform;max-width:none}
 .zn{position:absolute;top:50%;z-index:2;width:44px;height:44px;margin-top:-22px;border:0;border-radius:50%;background:#0007;color:#fff;font-size:26px;cursor:pointer}.zn.l{left:10px}.zn.r{right:10px}
-@media(max-width:600px){.zn{display:none}.zvb .zt{font-size:13px}}
+@media(max-width:600px){.zn{width:40px;height:40px;margin-top:-20px;font-size:24px}.zn.l{left:6px}.zn.r{right:6px}.zvb .zt{font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+.zn:disabled{opacity:.25;cursor:default}
 /* working screen: preview column + sticky options column (YouTube watch-page layout) */
 html.working #main>header{margin-bottom:4px}
 html.working #opts{background:var(--card);border-radius:14px;padding:14px 16px}

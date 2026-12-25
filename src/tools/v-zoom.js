@@ -13,7 +13,7 @@ function openZoom(k0,doc=ST.doc,pgs=ST.pg,ed=null){
   const dpr=Math.min(devicePixelRatio||1,2),want=Math.min(4096/Math.max(v1.width,v1.height),Z*dpr*(sharp?1:.6));const vp=pg.getViewport({scale:want,rotation:rot});
   const c=document.createElement('canvas');c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;if(my!==tk)return;
   c._w=v1.width;c._h=v1.height;if(cv)cv.replaceWith(c);else st.append(c);cv=c;c.className='zc';if(!c._set){c._set=1}place()}
- const isd=()=>{const d=!!(ed&&pgs[k].del);o.classList.toggle('isdel',d);const zs=o.querySelector('.zs');if(zs)zs.textContent=d?T('Deleted – will be removed','Eliminada – se quitará'):''};const load=async()=>{isd();zt.textContent=T(`Page ${pgs[k].i+1} of ${pgs.length}`,`Página ${pgs[k].i+1} de ${pgs.length}`);cv=null;st.textContent='';px=py=0;await draw(true)};
+ const isd=()=>{const d=!!(ed&&pgs[k].del);o.classList.toggle('isdel',d);const zs=o.querySelector('.zs');if(zs)zs.textContent=d?T('Deleted – will be removed','Eliminada – se quitará'):''};const load=async()=>{isd();o.querySelectorAll('.zn').forEach(b=>{b.hidden=pgs.length<2;b.disabled=b.dataset.a==='prev'?k===0:k===pgs.length-1});zt.textContent=T(`Page ${pgs[k].i+1} of ${pgs.length}`,`Página ${pgs[k].i+1} de ${pgs.length}`);cv=null;st.textContent='';px=py=0;await draw(true)};
  const setZ=(nz,cx,cy)=>{nz=Math.max(fit*.5,Math.min(fit*8,nz));if(!cv)return;const r=nz/Z;const ox=cx-W()/2,oy=cy-H()/2;px=ox-(ox-px)*r;py=oy-(oy-py)*r;Z=nz;place();clearTimeout(deb);deb=setTimeout(()=>draw(true),160)};
  const close=()=>{tk++;removeEventListener('keydown',key,true);o.classList.add('out');setTimeout(()=>o.remove(),140)};
  const go=d=>{const n=k+d;if(n<0||n>=pgs.length)return;k=n;load()};
@@ -23,12 +23,12 @@ function openZoom(k0,doc=ST.doc,pgs=ST.pg,ed=null){
  o.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b){if(e.target===st&&!moved)close();return}const a=b.dataset.a;if(a==='x')close();else if(a==='prev')go(-1);else if(a==='next')go(1);else if(a==='rotp'){rotP()}else if(a==='delp'){delP()}else if(a==='in')setZ(Z*1.3,W()/2,H()/2);else if(a==='out')setZ(Z/1.3,W()/2,H()/2);else if(a==='fit'){Z=fit;px=py=0;place();draw(true)}});
  st.addEventListener('wheel',e=>{e.preventDefault();const r=st.getBoundingClientRect();setZ(Z*Math.exp(-e.deltaY*.0016),e.clientX-r.left,e.clientY-r.top)},{passive:false});
  st.addEventListener('dblclick',e=>{const r=st.getBoundingClientRect();if(Z>fit*1.2){Z=fit;px=py=0;place();draw(true)}else setZ(fit*2.5,e.clientX-r.left,e.clientY-r.top)});
- const ptr=new Map();let moved=false,d0=0,z0=1;
- st.addEventListener('pointerdown',e=>{st.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;if(ptr.size===2){const[a,b]=[...ptr.values()];d0=Math.hypot(a.x-b.x,a.y-b.y);z0=Z}});
+ const ptr=new Map();let moved=false,d0=0,z0=1,sx=0,sy=0,multi=false;
+ st.addEventListener('pointerdown',e=>{st.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;if(ptr.size===1){sx=e.clientX;sy=e.clientY;multi=false}if(ptr.size===2){multi=true;const[a,b]=[...ptr.values()];d0=Math.hypot(a.x-b.x,a.y-b.y);z0=Z}});
  st.addEventListener('pointermove',e=>{const q=ptr.get(e.pointerId);if(!q)return;const dx=e.clientX-q.x,dy=e.clientY-q.y;
   if(ptr.size===2){q.x=e.clientX;q.y=e.clientY;const[a,b]=[...ptr.values()],r=st.getBoundingClientRect();setZ(z0*Math.hypot(a.x-b.x,a.y-b.y)/d0,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top);moved=true;return}
   if(Math.abs(dx)+Math.abs(dy)>2)moved=true;q.x=e.clientX;q.y=e.clientY;px+=dx;py+=dy;place()});
- const end=e=>{ptr.delete(e.pointerId);setTimeout(()=>{moved=false},0)};st.addEventListener('pointerup',end);st.addEventListener('pointercancel',end);
+ const end=e=>{const dx=e.clientX-sx;if(e.type==='pointerup'&&!multi&&ptr.size===1&&Z<=fit*1.05&&Math.abs(dx)>50&&Math.abs(dx)>Math.abs(e.clientY-sy)*1.5)go(dx<0?1:-1);ptr.delete(e.pointerId);setTimeout(()=>{moved=false},0)};st.addEventListener('pointerup',end);st.addEventListener('pointercancel',end);
  addEventListener('resize',()=>{if(o.isConnected)load()},{once:true});
  load()}
 window.__zoomImpl=openZoom;

@@ -1,5 +1,5 @@
 /* Keeps the PDF engines and the tool code on the device, so tools open instantly the next time. */
-const VENDOR = 'unificarpdf-vendor-v1', TOOLS = 'unificarpdf-tools-v3';
+const VENDOR = 'unificarpdf-vendor-v1', TOOLS = 'unificarpdf-tools-v4';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (![VENDOR, TOOLS].includes(k)) await caches.delete(k);
