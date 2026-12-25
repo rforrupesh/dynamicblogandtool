@@ -1274,26 +1274,43 @@ a.chip{text-decoration:none;display:inline-flex;align-items:center}
   .sp-toc:not([open]) .sp-lbl:has(+.sp-now:not(:empty)){display:none}
 }
 
-/* phone (file open): cards in one swipeable row, tool sheet only as tall as its content */
+#mbar{display:none}
+/* phone (file open): add + download on top, files / pages in a compact 2-column grid, the page scrolls normally */
 @media(max-width:700px){
- html.working:not([data-view=viewer]) .wl{order:0;flex:1 1 0!important;min-height:0;display:flex;flex-direction:column;overflow:auto;padding:8px 10px 0}
- html.working .gut{order:1;position:relative;top:auto;flex:none;height:20px;margin:0 0 -8px}
- html.working:not([data-view=viewer]) .wr{order:2;flex:0 0 var(--ph,auto)!important;max-height:var(--ph,62%);min-height:0}
-
- html.working:not(.pvtool) #list.thgrid,html.working[data-view=grid] .pv>.thgrid{display:flex!important;flex-flow:row nowrap!important;align-items:center;justify-content:safe center;gap:10px;flex:1 1 0!important;height:auto!important;min-height:0!important;overflow:auto hidden!important;padding:4px 2px 6px;scroll-snap-type:x proximity;scroll-padding:2px;overscroll-behavior-x:contain}
- html.working[data-view=grid] .pv{flex:1 1 0;min-height:0}
- html.working[data-view=grid] .pv[data-sp=range]>.thgrid{display:none!important}
- html.working .wl .thgrid>.th{flex:0 0 min(46vw,200px);width:auto;height:100%;max-height:300px;content-visibility:visible;scroll-snap-align:start}
- html.working .wl .thgrid>.th:not(.open) .thbox{flex:1 1 0;height:auto!important;min-height:0}
- html.working .wl .th:not(.open) .thbox :is(img,canvas){max-height:100%;object-fit:contain}
- html.working .wl .thgrid>.th.open{flex:0 0 min(92vw,560px);height:auto;max-height:100%}
- html.working .th:not(.open) .ov{flex-direction:row;top:5px;right:5px;gap:4px}
- html.working .th:not(.open) .thbox{padding-top:40px}
-
- html.working .rview{flex:1 0 auto;align-items:center}
- html.working .rgp .rvc{height:min(240px,22dvh)}
- html.working .pvbar{flex:none;align-items:center;min-height:40px;padding:2px 0}
- html.working .pvbar .yb{min-height:36px}
- html.working .pvbar .yb.icon{min-width:36px}
+ html.working.mgrid,html.working.mgrid body{overflow:visible!important}
+ html.working.mgrid.noscroll,html.working.mgrid.noscroll body{overflow:hidden!important}
+ html.working.mgrid #main{height:auto!important;overflow:visible!important;padding:0 0 24px!important;gap:0}
+ html.working.mgrid #mbar{display:flex;gap:8px;position:sticky;top:var(--nav,60px);z-index:9;padding:8px 10px;background:var(--card);border-bottom:1px solid var(--line)}
+ html.working.mgrid #mbar>.yb{flex:1 1 0;height:44px;border-radius:12px;font-size:14px}
+ html.working.mgrid #mbar>div{flex:1.3 1 0;min-width:0;display:flex}
+ html.working.mgrid #mbar #run{width:100%;height:44px;border-radius:12px;font-size:15px;padding:0 10px;overflow:hidden;text-overflow:ellipsis;justify-content:center}
+ html.working.mgrid .gut,html.working.mgrid .wr .wbar,html.working.mgrid .wr .ptitle,html.working.mgrid .wr .note,html.working.mgrid .wr #chg{display:none!important}
+ html.working.mgrid .wcols{display:flex;flex-direction:column;gap:0;height:auto}
+ html.working.mgrid .wr{order:0!important;flex:none!important;max-height:none!important;overflow:visible;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;margin:0}
+ html.working.mgrid .wr>*:not(.ptitle){padding:6px 12px!important}
+ html.working.mgrid .wl{order:1!important;flex:none!important;display:block;overflow:visible;min-height:0;padding:8px 8px 0;background:none}
+ html.working.mgrid #list.thgrid,html.working.mgrid[data-view=grid] .pv>.thgrid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:max-content!important;align-items:start;gap:8px;height:auto!important;max-height:none!important;overflow:visible!important;padding:0!important}
+ html.working.mgrid.pvtool #list.thgrid{display:none!important}
+ html.working.mgrid[data-view=grid] .pv{flex:none;display:block}
+ html.working.mgrid[data-view=grid] .pv[data-sp=range]>.thgrid{display:none!important}
+ html.working.mgrid .wl .thgrid>.th{width:auto;min-width:0;height:auto;max-height:none;flex:none}
+ html.working.mgrid .wl .thgrid>.th:not(.open) .thbox{height:150px!important;min-height:0;padding:6px;box-sizing:border-box}
+ html.working.mgrid .wl .thgrid>.th:not(.open) .thbox :is(img,canvas){width:100%!important;height:100%!important;min-height:0;object-fit:contain;background:none!important;box-shadow:none!important}
+ html.working.mgrid .pfile .fi{flex-direction:row;align-items:baseline;gap:8px;width:100%}
+ html.working.mgrid .pfile .fi b{min-width:0;flex:0 1 auto}
+ html.working.mgrid .pfile .fi small{flex:none}
+ html.working.mgrid #opts{gap:6px}
+ html.working.mgrid #opts .orow:not(.ocheck){flex-direction:row;align-items:center;gap:8px}
+ html.working.mgrid #opts .orow>select,html.working.mgrid #opts .orow>input:not([type=checkbox]){flex:1;min-width:0;width:auto;padding-top:4px;padding-bottom:4px}
+ html.working.mgrid .th:not(.open) .thbar{min-height:32px;padding:3px 6px 3px 24px;gap:2px;flex-wrap:nowrap;letter-spacing:0}
+ html.working.mgrid .th:not(.open) .acc{padding:3px 7px;font-size:12px;white-space:nowrap}
+ html.working.mgrid .th:not(.open) .ov{flex-direction:row;top:4px;right:4px;gap:4px}
+ html.working.mgrid .th:not(.open) .ob{width:28px;height:28px}
+ html.working.mgrid .wl .thgrid>.th.open{grid-column:1/-1}
+ html.working.mgrid .th.open .pgs{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-flow:row!important;grid-auto-columns:auto!important;max-height:300px!important;overflow:hidden auto!important;gap:8px}
+ html.working.mgrid .rview{flex-wrap:wrap;justify-content:center;gap:12px;padding:8px 0;min-height:0}
+ html.working.mgrid .rgp .rvc{height:130px}
+ html.working.mgrid .pvbar{position:static;min-height:40px;padding:0 0 8px;background:none;flex-wrap:nowrap;overflow-x:auto}
+ html.working.mgrid .pvbar .thsize{display:none}
+ html.working.mgrid .fhbar{padding:0 0 8px}
 }
-@media(max-width:700px){html.working .wr>div:has(>#run){margin-top:auto}}

@@ -15,6 +15,7 @@ let _pl,_zip,_pj;
 const PL=async()=>{if(!window.PDFLib)await script(__u('vendor/pdf-lib.min.js'));return window.PDFLib};
 const ZIP=async()=>{if(!window.JSZip)await script(__u('vendor/jszip.min.js'));return window.JSZip};
 const PJ=async()=>{if(!_pj){_pj=await import(__u('vendor/pdfjs/pdf.min.mjs'));_pj.GlobalWorkerOptions.workerSrc=__u('vendor/pdfjs/pdf.worker.min.mjs')}return _pj};
+const PHONE=matchMedia('(max-width:700px)').matches;
 const BC=new WeakMap();
 const bytesOf=async f=>{let b=BC.get(f);if(!b){b=new Uint8Array(await f.arrayBuffer());BC.set(f,b)}return b};
 const mb=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.ceil(n/1024)+' KB';
@@ -38,8 +39,9 @@ async function load(file,opts){const {PDFDocument}=await PL();
  try{return await PDFDocument.load(await bytesOf(file),opts||{})}
  catch(e){if(/encrypt/i.test(e.message))throw new Error(T('This PDF is password protected. Use the Unlock PDF tool first.','Este PDF tiene contraseña. Usa primero la herramienta Desbloquear PDF.'));throw new Error(T('This file could not be read as a PDF.','No se pudo leer este archivo como PDF.'))}}
 const DOCS=new WeakMap();
-async function pjDoc(file,password){if(!password&&DOCS.has(file))return DOCS.get(file);const pj=await PJ();const task=pj.getDocument({data:(await bytesOf(file)).slice(),password:password||undefined});
- try{const d=await task.promise;if(!password)DOCS.set(file,d);return d}catch(e){if(e.name==='PasswordException')throw new Error(T('This PDF is password protected. Use the Unlock PDF tool first.','Este PDF tiene contraseña. Usa primero la herramienta Desbloquear PDF.'));throw new Error(T('This file could not be read as a PDF.','No se pudo leer este archivo como PDF.'))}}
+async function openPdf(file,password){const pj=await PJ();const task=pj.getDocument({data:(await bytesOf(file)).slice(),password:password||undefined});
+ try{return await task.promise}catch(e){if(e.name==='PasswordException')throw new Error(T('This PDF is password protected. Use the Unlock PDF tool first.','Este PDF tiene contraseña. Usa primero la herramienta Desbloquear PDF.'));throw new Error(T('This file could not be read as a PDF.','No se pudo leer este archivo como PDF.'))}}
+function pjDoc(file,password){if(password)return openPdf(file,password);let p=DOCS.get(file);if(!p){p=openPdf(file);DOCS.set(file,p);p.catch(()=>DOCS.delete(file))}return p}
 async function renderPage(doc,i,scale){const page=await doc.getPage(i);const vp=page.getViewport({scale});const c=document.createElement('canvas');c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);
  const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);await page.render({canvasContext:ctx,viewport:vp}).promise;return{c,ctx,w:vp.width/scale,h:vp.height/scale}}
 const tl_=id=>document.querySelector('h1')?.firstChild?.textContent?.trim()||id;
@@ -48,7 +50,7 @@ const pdfBlob=b=>new Blob([b],{type:'application/pdf'});
 let cancelled=false;
 const progress=(p)=>{if(ST.pv)return;if(cancelled)throw new Error('cancelled');PR.set(p)};
 const mapPool=async(n,cnt,fn)=>{const out=new Array(n);let next=0,done=0;const w=async()=>{while(next<n){const i=next++;out[i]=await fn(i);progress(.05+.9*(++done/n))}};await Promise.all(Array.from({length:Math.min(cnt,n)},w));return out};
-const CORES=Math.max(2,Math.min(6,(navigator.hardwareConcurrency||4)-1));
+const CORES=PHONE?2:Math.max(2,Math.min(6,(navigator.hardwareConcurrency||4)-1));
 async function lines(doc){ // text lines per page
  const pages=[];
  for(let i=1;i<=doc.numPages;i++){const page=await doc.getPage(i);const tc=await page.getTextContent();const rows=[];
@@ -169,10 +171,10 @@ R.grey=async()=>[{name:base(files[0])+'-grey.pdf',blob:pdfBlob(await rasterPdf(f
 R.flatten=async()=>{const d=await load(files[0]);const form=d.getForm();const n=form.getFields().length;form.flatten();return[{name:base(files[0])+'-flat.pdf',blob:pdfBlob(await d.save()),note:n?T(`${n} form fields flattened.`,`${n} campos de formulario aplanados.`):T('This file had no form fields.','Este archivo no tenía campos de formulario.')}]};
 R.meta=async()=>{const{PDFDocument}=await PL();const d=await load(files[0],{updateMetadata:false});d.setTitle('');d.setAuthor('');d.setSubject('');d.setKeywords([]);d.setCreator('');d.setProducer('');
  return[{name:base(files[0])+'-clean.pdf',blob:pdfBlob(await d.save()),note:T('Title, author, subject, keywords, creator and producer were cleared.','Se borraron título, autor, asunto, palabras clave, creador y productor.')}]};
-async function bitmapJpg(file){const bm=await createImageBitmap(file,{imageOrientation:'from-image'});const c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0);return new Uint8Array(await (await toBlob(c,'image/jpeg',.92)).arrayBuffer())}
+async function bitmapJpg(file){const bm=await createImageBitmap(file,{imageOrientation:'from-image'});const c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0);bm.close();const b=await toBlob(c,'image/jpeg',.92);c.width=c.height=0;return new Uint8Array(await b.arrayBuffer())}
 const ROT=new WeakMap();
 async function imgs2pdf(png){const{PDFDocument}=await PL();const d=await PDFDocument.create();const sz=get('size');let i=0;
- for(const f of files){let im;try{const r=ROT.get(f)||0;if(r){const bm=await createImageBitmap(f),odd=r%180,c=document.createElement('canvas');c.width=odd?bm.height:bm.width;c.height=odd?bm.width:bm.height;const x=c.getContext('2d');x.translate(c.width/2,c.height/2);x.rotate(r*Math.PI/180);x.drawImage(bm,-bm.width/2,-bm.height/2);const by=new Uint8Array(await(await toBlob(c,png?'image/png':'image/jpeg',.92)).arrayBuffer());im=png?await d.embedPng(by):await d.embedJpg(by)}else im=png?await d.embedPng(await bytesOf(f)):await d.embedJpg(await bitmapJpg(f))}catch(e){throw new Error(T('Could not read image: ','No se pudo leer la imagen: ')+f.name)}
+ for(const f of files){let im;try{const r=ROT.get(f)||0;if(r){const bm=await createImageBitmap(f),odd=r%180,c=document.createElement('canvas');c.width=odd?bm.height:bm.width;c.height=odd?bm.width:bm.height;const x=c.getContext('2d');x.translate(c.width/2,c.height/2);x.rotate(r*Math.PI/180);x.drawImage(bm,-bm.width/2,-bm.height/2);bm.close();const bl=await toBlob(c,png?'image/png':'image/jpeg',.92);c.width=c.height=0;const by=new Uint8Array(await bl.arrayBuffer());im=png?await d.embedPng(by):await d.embedJpg(by)}else im=png?await d.embedPng(await bytesOf(f)):await d.embedJpg(await bitmapJpg(f))}catch(e){throw new Error(T('Could not read image: ','No se pudo leer la imagen: ')+f.name)}
   if(sz==='img'){d.addPage([im.width,im.height]).drawImage(im,{x:0,y:0,width:im.width,height:im.height})}
   else{let[pw,ph]=PAGES[sz];if(im.width>im.height)[pw,ph]=[ph,pw];const m=24,s=Math.min((pw-2*m)/im.width,(ph-2*m)/im.height),w=im.width*s,h=im.height*s;d.addPage([pw,ph]).drawImage(im,{x:(pw-w)/2,y:(ph-h)/2,width:w,height:h})}
   progress(++i/files.length)}
@@ -256,7 +258,7 @@ function sortable(box,itemSel,handleSel,done,vert){
    if(t&&t!==it&&t.parentElement===box){const tr=t.getBoundingClientRect(),same=!vert&&Math.abs(ev.clientY-(tr.top+tr.height/2))<tr.height/2;const after=same?ev.clientX>tr.left+tr.width/2:ev.clientY>tr.top+tr.height/2;const ref=after?t.nextSibling:t;
     if(ref!==ph&&ref!==ph.nextSibling){const sib=items(),before=sib.map(c=>c.getBoundingClientRect());box.insertBefore(ph,ref);
      sib.forEach((c,k)=>{const b=before[k],a=c.getBoundingClientRect(),dx=b.left-a.left,dy=b.top-a.top;if(dx||dy)c.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:160,easing:'cubic-bezier(.2,.7,.3,1)'})})}}
-   const NAV=64,Z=90,sp=d=>350+Math.pow(Math.min(1,Math.max(0,d)),1.5)*4200;let ty=0,tx=0;
+   const mbar=document.getElementById('mbar'),NAV=mbar&&mbar.offsetHeight?mbar.getBoundingClientRect().bottom:64,Z=90,sp=d=>350+Math.pow(Math.min(1,Math.max(0,d)),1.5)*4200;let ty=0,tx=0;
     if(ev.clientY<NAV+Z)ty=-sp(1-(ev.clientY-NAV)/Z);else if(ev.clientY>innerHeight-Z)ty=sp(1-(innerHeight-ev.clientY)/Z);
     if(box.scrollWidth>box.clientWidth+4){const br=box.getBoundingClientRect();if(ev.clientX<br.left+Z)tx=-sp(1-(ev.clientX-br.left)/Z);else if(ev.clientX>br.right-Z)tx=sp(1-(br.right-ev.clientX)/Z)}
     const now=performance.now(),dt=Math.min(40,last?now-last:16);last=now;const k=1-Math.exp(-dt/((ty||tx)?150:110));vy+=(ty-vy)*k;vx+=(tx-vx)*k;
@@ -274,9 +276,13 @@ function sortable(box,itemSel,handleSel,done,vert){
   addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',up);
   if(hold)timer=setTimeout(()=>{held=true;r0=it.getBoundingClientRect();start();pos();if(navigator.vibrate)navigator.vibrate(15)},350)})}
 const firstThumb=new WeakMap();
-async function fileThumb(f,el){
- if(/\.(jpe?g|png)$/i.test(f.name)){const im=new Image();im.alt='';im.src=URL.createObjectURL(f);el.append(im);return}
- try{let u=firstThumb.get(f);if(!u){const d=await pjDoc(f);const{c}=await renderPage(d,1,.4);u=c.toDataURL('image/jpeg',.7);firstThumb.set(f,u)}const im=new Image();im.alt='';im.src=u;el.append(im)}catch(e){}}
+/* thumbnails are made small and a few at a time: full-size photos would fill a phone's memory */
+let thQ=Promise.resolve();
+async function makeThumb(f){
+ if(/\.(jpe?g|png)$/i.test(f.name)){const bm=await createImageBitmap(f,{resizeWidth:360,resizeQuality:'medium',imageOrientation:'from-image'});const c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0);bm.close();const u=c.toDataURL('image/jpeg',.75);c.width=c.height=0;return u}
+ const d=await pjDoc(f);const pg=await d.getPage(1);const v=pg.getViewport({scale:1});const{c}=await renderPage(d,1,Math.min(1,360/Math.max(v.width,v.height)));const u=c.toDataURL('image/jpeg',.75);c.width=c.height=0;return u}
+function thumbURL(f){let p=firstThumb.get(f);if(!p){p=thQ.then(()=>makeThumb(f));thQ=p.catch(()=>{}).then(()=>new Promise(r=>setTimeout(r,0)));p.catch(()=>firstThumb.delete(f));firstThumb.set(f,p)}return p}
+async function fileThumb(f,el){try{const u=await thumbURL(f);const im=new Image();im.alt='';im.decoding='async';im.src=u;el.append(im)}catch(e){}}
 const PVT=['viewer','reorder','delete','rotate','split','reverse','first','oddeven','blank','sign','crop','watermark','numbers'].includes(ID);
 /* undo / redo for the file list (remove, reorder, add, change) */
 const fh={s:[[]],i:0,busy:false,u:null,r:null,
@@ -310,7 +316,7 @@ function fileInfo(r,f,role){const n=r.querySelector('.fnm');if(!n)return;n.remov
 const OPEN=new WeakSet(),PGX=new WeakMap(),PGR=new WeakMap(),GC=new WeakMap(),HUES=[212,152,28,280,2,176,332,52];
 function groupColor(f,r,i,sample){
  const pal=`hsl(${HUES[i%8]} 62% 46%)`;
- if(sample&&!GC.get(f)){const u=firstThumb.get(f)||(r.querySelector('.thbox img')||{}).src;if(u){const im=new Image();im.onload=()=>{try{const S=48,cv=document.createElement('canvas');cv.width=cv.height=S;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,S,S);const d=x.getImageData(0,0,S,S).data,bins=new Float32Array(24);let tot=0;
+ if(sample&&!GC.get(f)){const u=(r.querySelector('.thbox img')||{}).src;if(u){const im=new Image();im.onload=()=>{try{const S=48,cv=document.createElement('canvas');cv.width=cv.height=S;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,S,S);const d=x.getImageData(0,0,S,S).data,bins=new Float32Array(24);let tot=0;
    for(let k=0;k<d.length;k+=4){const R=d[k],G=d[k+1],B=d[k+2],mx=Math.max(R,G,B),mn=Math.min(R,G,B),dl=mx-mn;if(dl<35||mx<70)continue;let h;if(mx===R)h=((G-B)/dl+6)%6;else if(mx===G)h=(B-R)/dl+2;else h=(R-G)/dl+4;bins[Math.floor(h*60/15)%24]+=dl;tot+=dl}
    if(tot>600){let bi=0;for(let k=1;k<24;k++)if(bins[k]+bins[(k+1)%24]*.5>bins[bi]+bins[(bi+1)%24]*.5)bi=k;const h=Math.round(bi*15+7);const col=`hsl(${h} 66% 48%)`;GC.set(f,col);r.style.setProperty('--gc',col)}}catch(e){}};im.src=u}}
  r.style.setProperty('--gc',GC.get(f)||pal)}
@@ -368,6 +374,11 @@ const optBox=buildOpts();$('.wr').prepend(optBox);initPad();
 const wbar=document.createElement('div');wbar.className='wbar';wbar.innerHTML=(MULTI.includes(ID)?`<button type="button" class="yb sm" id="more">+ ${T('Add more files','Añadir más archivos')}</button>`:'')+`<button type="button" class="yb sm" id="again">${T('Start over','Empezar de nuevo')}</button>`;$('.wr').prepend(wbar);
 const out=document.createElement('div');out.id='out';out.setAttribute('aria-live','polite');$('#status').after(out);
 const f=$('#file');f.multiple=MULTI.includes(ID);
+/* phone: "add / change file" and the download button sit together above the files */
+{const VIEW=['viewer','sign','crop','watermark','numbers'].includes(ID);if(!VIEW){document.documentElement.classList.add('mgrid');
+ const bar=document.createElement('div');bar.id='mbar';const add_=document.createElement('button');add_.type='button';add_.className='yb';add_.textContent=MULTI.includes(ID)?'+ '+T('Add file','Añadir archivo'):'↻ '+T('Change file','Cambiar archivo');add_.onclick=()=>f.click();bar.append(add_);$('.wcols').before(bar);
+ const run=$('#run').parentElement,home=document.createComment('run');run.before(home);const mq=matchMedia('(max-width:700px)');
+ const place=()=>{if(mq.matches)bar.append(run);else home.after(run)};mq.addEventListener('change',place);place()}}
 $('#pick').onclick=()=>f.click();const mo=$('#more');if(mo)mo.onclick=()=>f.click();$('#again').onclick=()=>{files=[];clearOut();list();scrollTo(0,0)};f.onchange=()=>{add(f.files);f.value=''};
 {const hasF=e=>e.dataTransfer&&[...(e.dataTransfer.types||[])].includes('Files'),W=()=>document.documentElement.classList.contains('working');let ov=null,cnt=0;
  const show=()=>{if(!ov){ov=document.createElement('div');ov.className='dropov';ov.innerHTML=`<div><b>${MULTI.includes(ID)?T('Drop to add more files','Suelta para añadir más archivos'):T('Drop to replace the file','Suelta para reemplazar el archivo')}</b><small>${ACC.join('  ')}</small></div>`;document.body.append(ov)}};
