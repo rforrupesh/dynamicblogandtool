@@ -21,7 +21,10 @@ async function viewer(doc,token){
   <div class="rdsr" hidden><div class="vrow"><input type="search" id="vq" placeholder="${T('Search in this PDF','Buscar en este PDF')}" aria-label="${T('Search','Buscar')}"><button type="button" class="yb sm" data-a="dofind">${T('Find','Buscar')}</button></div><div class="vres" id="vres" aria-live="polite"></div></div></div>
  <div class="rdopt" hidden></div><div class="rdbody"><div class="rdsb"><div class="rdsh"><b class="rdst">${T('Table of contents','Tabla de contenido')}</b><button type="button" class="rdb" data-a="sb" aria-label="Close">✕</button></div><div class="rdtabs"><button type="button" class="rdb on" data-t="th" title="${T('Pages','Páginas')}" aria-label="${T('Pages','Páginas')}">${svg('thumb')}</button><button type="button" class="rdb" data-t="ol" title="${T('Contents','Contenido')}" aria-label="${T('Contents','Contenido')}">${svg('toc')}</button></div><div class="rdths"></div><div class="rdol" hidden></div></div><div class="vwrap"><div class="vw" tabindex="0"></div><button type="button" class="vnav l" data-a="prev" aria-label="${T('Previous page','Página anterior')}">‹</button><button type="button" class="vnav r" data-a="next" aria-label="${T('Next page','Página siguiente')}">›</button></div></div>`;
  pv.append(rd);
- if(small_()){const bt=document.createElement('div');bt.className='rdbt';['pen','hl','text','eraser','undo','redo','rot','view','ra','print'].forEach(a=>{const b=rd.querySelector(`.rdtb [data-a=${a}]`);if(b)bt.append(b)});rd.append(bt);rd.querySelectorAll('.rdtb .rdg').forEach(g=>{if(!g.children.length)g.remove()})}
+ /* phone: every other tool sits in a labelled bar at the bottom, nothing is hidden off-screen */
+ if(small_()){rd.classList.add('hasbt');const bt=document.createElement('div');bt.className='rdbt';
+  [['pen','Pen','Lápiz'],['hl','Highlight','Resaltar'],['text','Text','Texto'],['eraser','Eraser','Borrar'],['undo','Undo','Deshacer'],['redo','Redo','Rehacer'],['rot','Rotate','Girar'],['view','View','Vista'],['fit','Fit','Ajustar'],['ra','Listen','Escuchar'],['print','Print','Imprimir'],['fs','Full','Completa']].forEach(([a,en,es])=>{const b=rd.querySelector(`.rdtb [data-a=${a}]`);if(b){b.dataset.l=T(en,es);bt.append(b)}});
+  rd.append(bt);rd.querySelectorAll('.rdtb .rdg').forEach(g=>{if(!g.querySelector('button,input'))g.remove()})}
  const vw=rd.querySelector('.vw'),sb=rd.querySelector('.rdsb'),ths=rd.querySelector('.rdths'),ol=rd.querySelector('.rdol');
  let Zv=1,rot=0,cur=1,fitW=0,fitMode='w',vm='c',pages=[],busy=0,q=[];
  const small=matchMedia('(max-width:700px)');let sbOpen=!small.matches;rd.classList.toggle('sbopen',sbOpen);
@@ -36,7 +39,7 @@ async function viewer(doc,token){
   try{await p.pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise}catch(e){return}
   if(my!==p.gen||token!==G())return;if(p.c)p.c.remove();p.pg.cleanup();p.c=c;p.done=true;p.el.append(c)}
  const zp=rd.querySelector('.vzp'),pg=rd.querySelector('#vpg');
- const label=()=>{zp.textContent=Math.round(Zv*100)+'%'};
+ const fitB=rd.querySelector('.rdbt [data-a=fit]');const label=()=>{zp.textContent=Math.round(Zv*100)+'%';if(fitB)fitB.dataset.l=zp.textContent};
  const calcFit=()=>Math.max(120,vm==='t'&&!small.matches?(vw.clientWidth-48-12)/2:vw.clientWidth-(small.matches?16:48));const layout=()=>{fitW=calcFit();const w0=vw.scrollHeight?vw.scrollTop/vw.scrollHeight:0;
   pages.forEach(p=>{const[w,h]=dim(p.pg),cw=fitW*Zv;p.el.style.width=cw+'px';p.el.style.height=(cw*h/w)+'px';p.gen++;p.done=false;p.q=false;if(p.c){p.c.remove();p.c=null}});
   q=[];vw.scrollTop=w0*vw.scrollHeight;pages.forEach(p=>{io.unobserve(p.el);io.observe(p.el)});pages.forEach(renderAnn);label()};
@@ -60,7 +63,7 @@ async function viewer(doc,token){
  pg.addEventListener('keydown',e=>{if(e.key==='Enter')go(+pg.value||1)});pg.addEventListener('change',()=>go(+pg.value||1));
  let pd=0,pz=1;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
  vw.addEventListener('touchstart',e=>{if(e.touches.length===2){pd=dist(e.touches);pz=1}},{passive:true});
- vw.addEventListener('touchmove',e=>{if(pd&&e.touches.length===2){e.preventDefault();pz=dist(e.touches)/pd;zp.textContent=Math.round(Math.max(.25,Math.min(4,Zv*pz))*100)+'%'}},{passive:false});
+ vw.addEventListener('touchmove',e=>{if(pd&&e.touches.length===2){e.preventDefault();pz=dist(e.touches)/pd;zp.textContent=Math.round(Math.max(.25,Math.min(4,Zv*pz))*100)+'%';if(fitB)fitB.dataset.l=zp.textContent}},{passive:false});
  vw.addEventListener('touchend',e=>{if(pd&&e.touches.length<2){pd=0;if(Math.abs(pz-1)>.06)setZ(Zv*pz);else label()}},{passive:true});
  /* search */
  const texts=[];let sTok=0;const sr=rd.querySelector('.rdsr'),resEl=rd.querySelector('#vres'),qi=rd.querySelector('#vq');
@@ -77,7 +80,7 @@ async function viewer(doc,token){
   if(!e.target.closest('.rdsr,.rdvm,.rdra,[data-a=find],[data-a=view],[data-a=ra]'))pops.forEach(x=>x.hidden=true);const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(ACT(a,b)){}else if(a==='sb')sbToggle();else if(a==='in')setZ(Zv*1.25);else if(a==='out')setZ(Zv/1.25);
   else if(a==='fit'){if(fitMode==='w'){const[w,h]=dim(pgs[cur-1]);fitMode='p';setZ(Math.min(1,(vw.clientHeight-24)/(fitW*h/w)))}else{fitMode='w';setZ(1)}}
-  else if(a==='rot'){rot=(rot+90)%360;layout()}else if(a==='fs'){const fe=document.fullscreenElement||document.webkitFullscreenElement;if(fe)(document.exitFullscreen||document.webkitExitFullscreen||(()=>{})).call(document);else(rd.requestFullscreen||rd.webkitRequestFullscreen||(()=>{})).call(rd)}
+  else if(a==='rot'){rot=(rot+90)%360;layout()}else if(a==='fs'){const fe=document.fullscreenElement||document.webkitFullscreenElement;if(fe)(document.exitFullscreen||document.webkitExitFullscreen||(()=>{})).call(document);else if(rd.requestFullscreen||rd.webkitRequestFullscreen)(rd.requestFullscreen||rd.webkitRequestFullscreen).call(rd);else{const on=rd.classList.toggle('vfull');b.classList.toggle('on',on);b.innerHTML=svg(on?'fsx':'fs')}}
   else if(a==='find'){sr.hidden=!sr.hidden;if(!sr.hidden)qi.focus()}else if(a==='dofind')find()
   else if(a==='open')$('#file').click()
   else if(a==='print'){printIt()}else if(a==='print0'){const fr=document.createElement('iframe');fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';fr.src=url;fr.onload=()=>{try{fr.contentWindow.focus();fr.contentWindow.print()}catch(x){window.open(url,'_blank')}};document.body.append(fr);setTimeout(()=>fr.remove(),60000)}});
