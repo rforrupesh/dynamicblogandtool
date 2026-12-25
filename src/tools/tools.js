@@ -436,5 +436,7 @@ list();
  gut.addEventListener('pointerup',end);gut.addEventListener('pointercancel',end);
  gut.addEventListener('dblclick',()=>{wc.style.removeProperty('--pw');wc.style.removeProperty('--ph');wc.style.removeProperty('--phn');try{localStorage.removeItem('pd-pw');localStorage.removeItem('pd-ph')}catch(e){}});
  gut.addEventListener('keydown',e=>{const d=e.key==='ArrowLeft'||e.key==='ArrowUp'?20:e.key==='ArrowRight'||e.key==='ArrowDown'?-20:0;if(!d)return;const r=wr=$('.wr').getBoundingClientRect();if(mob())set(0,r.top-d,true);else set(r.left-d-8+0,0,true);e.preventDefault()})}}
-window.__tools={PL,R,ST,ID,T,esc,$,get,pjDoc,renderPage,files:()=>files,setFiles:x=>{files=x;list()},sortable,toBlob,PJ};
+/* same download screen for tools that have their own download button (viewer) */
+const dlScreen=async(title,make)=>{cancelled=false;PR.open(title);PR.set(.3);try{const r=await make();if(cancelled){PR.close();return}PR.done([r])}catch(e){console.error(e);PR.fail(e.message||String(e))}};
+window.__tools={dlScreen,PL,R,ST,ID,T,esc,$,get,pjDoc,renderPage,files:()=>files,setFiles:x=>{files=x;list()},sortable,toBlob,PJ};
 })();

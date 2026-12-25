@@ -112,7 +112,13 @@ async function viewer(doc,token){
  const updH=()=>{rd.querySelector('[data-a=undo]').disabled=hi<=0;rd.querySelector('[data-a=redo]').disabled=hi>=HA.length-1};
  const hpushA=()=>{HA.length=hi+1;HA.push(snap());hi++;updH()};
  const hgoA=d=>{const k=hi+d;if(k<0||k>=HA.length)return;hi=k;const a=JSON.parse(HA[k]);pages.forEach((p,i)=>{p.ann=a[i]||[];renderAnn(p)});updH()};
+ /* round brush pointer: filled with the chosen colour, as big as the stroke it will draw at the current zoom */
+ const dot=document.createElement('div');dot.className='brush';dot.hidden=true;rd.append(dot);
+ const brush=(p,e)=>{const t=TS.tool;if(!t||t==='text'){dot.hidden=true;return}const d=t==='eraser'?20:Math.max(4,TS.sz[t]*geo(p).sc);
+  dot.className='brush '+t;dot.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX}px;top:${e.clientY}px;--bc:${t==='eraser'?'transparent':TS.col[t]}`;dot.hidden=false};
  function bindAnn(p){const s=p.svg;let cur_=null,live=null;
+  s.addEventListener('pointerenter',e=>brush(p,e));s.addEventListener('pointerdown',e=>brush(p,e));s.addEventListener('pointermove',e=>brush(p,e));
+  s.addEventListener('pointerleave',()=>dot.hidden=true);['pointerup','pointercancel'].forEach(k=>s.addEventListener(k,e=>{if(e.pointerType!=='mouse')dot.hidden=true}));
   const nrm=e=>{const r=s.getBoundingClientRect();return iv(rot,(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)};
   const eraseAt=e=>{const r=s.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,g=geo(p);let hit=false;
    for(let k=p.ann.length-1;k>=0;k--){const it=p.ann[k];let ok=false;
@@ -142,9 +148,9 @@ async function viewer(doc,token){
  const paintOpt=()=>{const t=TS.tool;opt.hidden=!t;rd.querySelectorAll('[data-a=pen],[data-a=hl],[data-a=text],[data-a=eraser]').forEach(b=>b.classList.toggle('on',b.dataset.a===t));if(!t)return;
   if(t==='eraser'){opt.innerHTML=`<span class="rdoh">${T('Drag over a drawing or text to erase it.','Pasa sobre un dibujo o texto para borrarlo.')}</span>`;return}
   const nm={pen:T('Pen','Lápiz'),hl:T('Highlighter','Resaltador'),text:T('Text','Texto')}[t];
-  opt.innerHTML=`<b class="rdoh">${nm}</b><span class="rdsw">${COL[t].map(c=>`<button type="button" class="sw${c===TS.col[t]?' on':''}" data-c="${c}" style="--c:${c}" aria-label="${c}"></button>`).join('')}</span><span class="rdsz">${SZ[t].map(z=>`<button type="button" class="sz${z===TS.sz[t]?' on':''}" data-s="${z}" aria-label="${z}">${t==='text'?`<span style="font-size:${10+z/3}px">A</span>`:`<i style="${t==='hl'?`height:${Math.max(4,z/2.5)}px;width:20px;border-radius:2px`:`width:${z+3}px;height:${z+3}px`}"></i>`}</button>`).join('')}</span>${t==='text'?`<span class="rdoh">${T('Click on the page to type. Enter to place.','Haz clic en la página y escribe. Enter para colocar.')}</span>`:''}`};
+  opt.innerHTML=`<b class="rdoh">${nm}</b><span class="rdsw">${COL[t].map(c=>`<button type="button" class="sw${c===TS.col[t]?' on':''}" data-c="${c}" style="--c:${c}" aria-label="${c}"></button>`).join('')}</span><span class="rdsz">${SZ[t].map(z=>`<button type="button" class="sz${z===TS.sz[t]?' on':''}" data-s="${z}" aria-label="${z}">${t==='text'?`<span style="font-size:${10+z/3}px">A</span>`:`<i style="${t==='hl'?`height:${Math.max(4,z/2.5)}px;width:20px;border-radius:2px`:`width:${z+3}px;height:${z+3}px`};background:${TS.col[t]}"></i>`}</button>`).join('')}</span>${t==='text'?`<span class="rdoh">${T('Click on the page to type. Enter to place.','Haz clic en la página y escribe. Enter para colocar.')}</span>`:''}`};
  opt.addEventListener('click',e=>{const c=e.target.closest('[data-c]'),z=e.target.closest('[data-s]');if(c)TS.col[TS.tool]=c.dataset.c;else if(z)TS.sz[TS.tool]=+z.dataset.s;else return;paintOpt()});
- const setTool=t=>{TS.tool=TS.tool===t?null:t;if(TS.tool)sr.hidden=true;rd.dataset.tool=TS.tool||'';paintOpt()};
+ const setTool=t=>{dot.hidden=true;TS.tool=TS.tool===t?null:t;if(TS.tool)sr.hidden=true;rd.dataset.tool=TS.tool||'';paintOpt()};
  addEventListener('keydown',e=>{if(!document.body.contains(rd)||e.target.closest&&e.target.closest('.rdsr'))return;const tg=e.target.tagName;if(/^(INPUT|TEXTAREA|SELECT)$/.test(tg))return;
   if((e.ctrlKey||e.metaKey)&&!e.altKey&&(e.key.toLowerCase()==='z'||e.key.toLowerCase()==='y')){e.preventDefault();e.stopImmediatePropagation();hgoA(e.key.toLowerCase()==='y'||e.shiftKey?1:-1)}
   else if(e.key==='Escape'&&TS.tool){setTool(TS.tool)}},true);
@@ -159,8 +165,9 @@ async function viewer(doc,token){
     else{const a=it.pts.map(q=>mp(q[0],q[1]));if(a.length===1)a.push([a[0][0]+.01,a[0][1]]);const dd='M'+a.map(q=>q[0].toFixed(2)+' '+(-q[1]).toFixed(2)).join('L');
      pgx.drawSvgPath(dd,{x:0,y:0,borderColor:rgb(it.c),borderWidth:it.w,borderOpacity:it.t==='hl'?.5:1,borderLineCap:B.LineCapStyle.Round,...(it.t==='hl'?{blendMode:B.BlendMode.Multiply}:{})})}}}
   return new Blob([await d.save()],{type:'application/pdf'})}
- const saveAnn=async()=>{const b=await exportPdf(),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=window.__brand(f0.name.replace(/\.pdf$/i,'')+'-annotated.pdf');document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),20000)};
- rd.querySelector('#vdl').addEventListener('click',e=>{if(!hasAnn())return;e.preventDefault();saveAnn().catch(()=>{})});
+ rd.querySelector('#vdl').addEventListener('click',e=>{e.preventDefault();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  X.dlScreen(tl(),async()=>hasAnn()?{name:f0.name.replace(/\.pdf$/i,'')+'-annotated.pdf',blob:await exportPdf()}:{name:f0.name,blob:f0})});
+ function tl(){return T('Download PDF','Descargar PDF')}
  async function printIt(){let u=url;if(hasAnn()){try{u=URL.createObjectURL(await exportPdf())}catch(x){}}
   const fr=document.createElement('iframe');fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';fr.src=u;fr.onload=()=>{try{fr.contentWindow.focus();fr.contentWindow.print()}catch(x){window.open(u,'_blank')}};document.body.append(fr);setTimeout(()=>fr.remove(),60000)}
  /* read aloud */
