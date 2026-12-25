@@ -1315,3 +1315,18 @@ a.chip{text-decoration:none;display:inline-flex;align-items:center}
  html.working.mgrid .pvbar .thsize{display:none}
  html.working.mgrid .fhbar{padding:0 0 8px}
 }
+/* phone PDF viewer: exactly one screen tall (only nearby pages are drawn), slim top bar + tool bar at the bottom */
+@media(max-width:700px){
+ html.working[data-view=viewer] #main{height:calc(100dvh - var(--nav,60px))!important;overflow:hidden}
+ html.working[data-view=viewer] .rd{height:calc(100dvh - var(--nav,60px))}
+ html.working[data-view=viewer] .gut{display:none!important}
+ .rd .rdtb{justify-content:space-between;padding:4px 6px;overflow:visible;gap:2px}
+ .rd .rdtb .rdg{border:0;padding:0}
+ .rd .rdtb :is([data-a=fit],[data-a=fs],.vzp){display:none}
+ .rd .rdtb .vof{display:inline}
+ .rd .rdtb .rdg input{width:44px;height:32px}
+ .rd .rdtb :is(.rdb){width:36px;height:40px}
+ .rd .vw{touch-action:pan-x pan-y;overscroll-behavior:contain}
+ .rdbt{display:flex;flex:none;justify-content:space-between;padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--card);z-index:6}
+ .rdbt .rdb{flex:1 1 0;width:auto;min-width:0;height:44px}
+}
