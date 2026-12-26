@@ -858,6 +858,8 @@ input[type=range].thsize{width:110px;margin-left:auto;accent-color:var(--acc)}
 .proc .pres{display:flex;flex-direction:column;gap:8px;margin-top:14px}
 .proc .pres .result{margin:0;background:var(--card)}
 .proc .pact{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+:root[data-theme=dark] .proc .pbox{background:#1c1c1e;border:1px solid #5a5a5f}:root[data-theme=dark] .proc .pres .result{background:#2c2c2e;border-color:#48484a}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .proc .pbox{background:#1c1c1e;border:1px solid #5a5a5f}:root:not([data-theme=light]) .proc .pres .result{background:#2c2c2e;border-color:#48484a}}
 .proc[data-state=work] .pbar i{animation:pulse 1.4s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.7}}
 @media(prefers-reduced-motion:reduce){.proc,.proc .pbox{transition:none}.proc[data-state=work] .pbar i{animation:none}}
