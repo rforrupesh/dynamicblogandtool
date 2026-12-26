@@ -137,3 +137,8 @@ const pick=()=>{try{const c=document.createElement('canvas');c.width=c.height=32
  for(let i=0;i<d.length;i+=4){const hi=Math.max(d[i],d[i+1],d[i+2]),lo=Math.min(d[i],d[i+1],d[i+2]);if(d[i+3]<200||hi-lo<60)continue;const w=hi-lo;r+=d[i]*w;g+=d[i+1]*w;b+=d[i+2]*w;n+=w}
  if(n)foot.style.setProperty('--logo',`rgb(${Math.round(r/n)},${Math.round(g/n)},${Math.round(b/n)})`)}catch(e){}};
 img.complete&&img.naturalWidth?pick():img.addEventListener('load',pick,{once:true})})();
+
+/* social icons: ripple from the point that was pressed */
+document.addEventListener('pointerdown',e=>{const a=e.target.closest&&e.target.closest('#foot .fsoc a');if(!a)return;
+ const r=a.getBoundingClientRect(),s=document.createElement('span'),d=Math.max(r.width,r.height)*2.4;s.className='rip';
+ s.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;a.appendChild(s);setTimeout(()=>s.remove(),600)});

@@ -1401,3 +1401,13 @@ html.rptool.working #list{width:220px;margin:0 auto}
 
 /* social icons: neutral, YouTube stays red */
 #foot .fsoc{flex-wrap:wrap}#foot .fsoc a svg{color:var(--y-fg)!important}#foot .fsoc a[aria-label=YouTube] svg{color:#f00!important}
+
+/* social icons: brand colour on hover, YouTube-style ripple on press */
+#foot .fsoc a{position:relative;overflow:hidden;transition:background-color .2s;-webkit-tap-highlight-color:transparent}
+#foot .fsoc a svg{position:relative;transition:color .2s}
+#foot .fsoc a[aria-label=Facebook]{--sc:#1877f2}#foot .fsoc a[aria-label=YouTube]{--sc:#f00}#foot .fsoc a[aria-label=X]{--sc:#000}#foot .fsoc a[aria-label=Reddit]{--sc:#ff4500}
+@media(hover:hover){#foot .fsoc a:hover{background:var(--sc)}#foot .fsoc a:hover svg{color:#fff!important}}
+#foot .fsoc a:focus-visible{background:var(--sc)}#foot .fsoc a:focus-visible svg{color:#fff!important}
+#foot .fsoc a .rip{position:absolute;border-radius:50%;background:currentColor;opacity:.3;transform:scale(0);pointer-events:none;animation:socrip .55s cubic-bezier(.2,0,.2,1) forwards}
+#foot .fsoc a:hover .rip{background:#fff}
+@keyframes socrip{to{transform:scale(1);opacity:0}}
