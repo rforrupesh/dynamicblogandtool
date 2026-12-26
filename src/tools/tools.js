@@ -373,16 +373,19 @@ const list=(quiet)=>{lockNote();const box=$('#list');box.innerHTML='';const mult
 if(MULTI.includes(ID))sortable($('#list'),'.th','.grip, .thbox',order=>{files=order.map(i=>files[i]);list(true)});
 function clearOut(){const o=$('#out');if(o)o.innerHTML='';$('#status').textContent='';$('#status').classList.remove('err');$('#bar').hidden=true}
 /* ---------- password notice: tell the user as soon as a protected PDF is added ---------- */
-const LOCKED={es:['tiene contraseña. Quita este archivo del tablero o quítale la contraseña y vuelve a subirlo.','Quitar archivo','Quitar contraseña'],en:['is password protected. Remove this file from the board, or remove its password and add it again.','Remove file','Remove password'],fr:['est protégé par un mot de passe. Retirez ce fichier du tableau, ou supprimez son mot de passe puis ajoutez-le à nouveau.','Retirer le fichier','Retirer le mot de passe'],pt:['está protegido por senha. Remova este arquivo do quadro, ou remova a senha e adicione-o novamente.','Remover arquivo','Remover senha'],de:['ist passwortgeschützt. Entfernen Sie diese Datei vom Board, oder entfernen Sie das Passwort und fügen Sie sie erneut hinzu.','Datei entfernen','Passwort entfernen'],it:['è protetto da password. Rimuovi questo file dalla bacheca, oppure rimuovi la password e aggiungilo di nuovo.','Rimuovi file','Rimuovi password'],id:['dilindungi kata sandi. Hapus file ini dari papan, atau hapus kata sandinya lalu tambahkan lagi.','Hapus file','Hapus kata sandi'],th:['มีรหัสผ่านป้องกันอยู่ โปรดนำไฟล์นี้ออกจากกระดาน หรือลบรหัสผ่านแล้วเพิ่มไฟล์อีกครั้ง','นำไฟล์ออก','ลบรหัสผ่าน'],tr:['parola korumalı. Bu dosyayı panodan kaldırın veya parolasını kaldırıp yeniden ekleyin.','Dosyayı kaldır','Parolayı kaldır'],hu:['jelszóval védett. Távolítsa el ezt a fájlt a tábláról, vagy törölje a jelszót, és adja hozzá újra.','Fájl eltávolítása','Jelszó eltávolítása']};
+const LOCKED={es:['Con contraseña','Quitar archivo','Desbloquear'],en:['Password protected','Remove file','Unlock'],fr:['Protégé par mot de passe','Retirer le fichier','Déverrouiller'],pt:['Protegido por senha','Remover arquivo','Desbloquear'],de:['Passwortgeschützt','Datei entfernen','Entsperren'],it:['Protetto da password','Rimuovi file','Sblocca'],id:['Dilindungi kata sandi','Hapus file','Buka kunci'],th:['มีรหัสผ่านป้องกัน','นำไฟล์ออก','ปลดล็อก'],tr:['Parola korumalı','Dosyayı kaldır','Kilidi aç'],hu:['Jelszóval védett','Fájl eltávolítása','Feloldás']};
 const ENC=new WeakMap();
 async function isLocked(f){if(!ENC.has(f)){const n=65536,txt=await f.slice(0,n).text()+await f.slice(Math.max(0,f.size-n)).text();ENC.set(f,/\/Encrypt\s*(\d+\s+\d+\s+R|<<)/.test(txt))}return ENC.get(f)}
 let lkTok=0;
 async function lockNote(){if(ID==='unlock'||!ACC.includes('.pdf'))return;const my=++lkTok,now=[...files],flags=await Promise.all(now.map(f=>isImg(f)?false:isLocked(f)));if(my!==lkTok)return;
- let box=$('#locked');const bad=now.filter((f,i)=>flags[i]);if(!bad.length){if(box)box.remove();return}
- if(!box){box=document.createElement('div');box.id='locked';box.className='alert alert-warning';box.setAttribute('role','alert');$('#list').before(box)}
- const[msg,rm,btn]=LOCKED[LANG]||LOCKED.en;$('#run').disabled=true;
- box.innerHTML=`<p class="mb-2">🔒 <b>${bad.map(f=>esc(f.name)).join(', ')}</b> ${msg}</p><button type="button" class="yb pri me-2" data-unlist>${rm}</button><a class="yb" href="${__u((ES?'':LANG+'/')+'tools/unlock/')}" target="_blank" rel="noopener">${btn}</a>`;
- box.querySelector('[data-unlist]').onclick=()=>{files=files.filter(f=>!bad.includes(f));clearOut();list()}}
+ const old=$('#locked');if(old)old.remove();if(!flags.includes(true))return;$('#run').disabled=true;
+ const[msg,rm,un]=LOCKED[LANG]||LOCKED.en;
+ const cover=f=>{const c=document.createElement('div');c.className='lk';c.setAttribute('role','alert');
+  c.innerHTML=`<span class="lki" aria-hidden="true">🔒</span><b>${msg}</b><small>${esc(f.name)}</small><button type="button" class="yb sm pri">${rm}</button><a class="yb sm" href="${__u((ES?'':LANG+'/')+'tools/unlock/')}" target="_blank" rel="noopener">${un}</a>`;
+  c.querySelector('button').onclick=()=>{files=files.filter(x=>x!==f);clearOut();list()};['pointerdown','click','dblclick'].forEach(e=>c.addEventListener(e,v=>v.stopPropagation()));return c};
+ /* page-view tools have no file cards, so they get one card of their own */
+ if(PVT){const box=document.createElement('div');box.id='locked';box.className='lkone';box.append(cover(now[flags.indexOf(true)]));$('#list').before(box);return}
+ now.forEach((f,i)=>{const card=flags[i]&&$(`#list .th[data-idx="${i}"]`);if(card&&!card.querySelector('.lk'))card.append(cover(f))})}
 function add(l){const ok=[...l].filter(x=>ACC.some(a=>x.name.toLowerCase().endsWith(a)));
  if(MULTI.includes(ID))files.push(...ok);else if(ok.length)files=[ok[0]];
  $('#status').textContent=ok.length<l.length?window.__U.s.only:'';clearOut();list()}
