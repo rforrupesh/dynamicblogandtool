@@ -1384,3 +1384,8 @@ html.rptool.working #list{width:220px;margin:0 auto}
 #report .rwait{text-align:center;color:var(--mute)}
 #why{margin:0 0 8px;font-size:13px;text-align:center;color:var(--mute)}#why:empty{display:none}
 #report .rthumb{border:1px solid var(--line)}
+
+/* brand panel: black to red-orange gradient behind a white wordmark */
+#foot .fbig{margin:20px 24px 16px;padding:2% 1%;border-radius:20px;color:#fff;background:radial-gradient(70% 110% at 100% 0%,#8a4a22 0%,transparent 60%),linear-gradient(100deg,#4a160b 0%,#0c0a09 24%,#4a1006 46%,#f52205 72%,#ff8a3d 100%)}
+#foot .fbig>svg{margin-block:3%}
+@media(max-width:960px){#foot .fbig{margin-inline:12px;border-radius:14px}}
