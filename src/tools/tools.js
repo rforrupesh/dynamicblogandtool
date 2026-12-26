@@ -6,7 +6,7 @@ const $=s=>document.querySelector(s);
 const T=(en,es)=>ES&&es?es:en;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const MULTI=['merge','jpg2pdf','png2pdf','addpages'];
-const ACC={jpg2pdf:['.jpg','.jpeg'],png2pdf:['.png'],txt2pdf:['.txt','.text','.md','.csv']}[ID]||['.pdf'];
+const ACC={jpg2pdf:['.jpg','.jpeg'],png2pdf:['.png'],txt2pdf:['.txt','.text','.md','.csv'],merge:['.pdf','.jpg','.jpeg','.png']}[ID]||['.pdf'];
 let files=[];
 
 /* ---------- lazy libraries ---------- */
@@ -108,7 +108,10 @@ function initPad(){const c=document.getElementById('o-pad');if(!c)return;const x
 /* ---------- the tools ---------- */
 const R={};
 R.merge=async()=>{const{PDFDocument}=await PL();const out=await PDFDocument.create();let i=0;
- for(const f of files){const src=await load(f),rm=PGX.get(f),idx=src.getPageIndices().filter(k=>!(rm&&rm.has(k)));if(idx.length)(await out.copyPages(src,idx)).forEach((p,q)=>{rotPg(p,f,idx[q]);out.addPage(p)});progress(++i/files.length)}
+ for(const f of files){
+  if(isImg(f)){let im;try{im=await out.embedJpg(await bitmapJpg(f))}catch(e){throw new Error(T('Could not read image: ','No se pudo leer la imagen: ')+f.name)}
+   let[pw,ph]=PAGES.A4;if(im.width>im.height)[pw,ph]=[ph,pw];const m=24,s=Math.min((pw-2*m)/im.width,(ph-2*m)/im.height),w=im.width*s,h=im.height*s,pg=out.addPage([pw,ph]);pg.drawImage(im,{x:(pw-w)/2,y:(ph-h)/2,width:w,height:h});rotPg(pg,f,0);progress(++i/files.length);continue}
+  const src=await load(f),rm=PGX.get(f),idx=src.getPageIndices().filter(k=>!(rm&&rm.has(k)));if(idx.length)(await out.copyPages(src,idx)).forEach((p,q)=>{rotPg(p,f,idx[q]);out.addPage(p)});progress(++i/files.length)}
   if(!out.getPageCount())throw new Error(T('Every page was removed. Keep at least one page.','Se quitaron todas las páginas. Deja al menos una.'));
  return[{name:'merged.pdf',blob:pdfBlob(await out.save())}]};
 const PLr=(pg,r)=>PDFLib.degrees(((pg.getRotation().angle+r)%360+360)%360);
@@ -374,7 +377,7 @@ const LOCKED={es:['tiene contraseña. Quita este archivo del tablero o quítale 
 const ENC=new WeakMap();
 async function isLocked(f){if(!ENC.has(f)){const n=65536,txt=await f.slice(0,n).text()+await f.slice(Math.max(0,f.size-n)).text();ENC.set(f,/\/Encrypt\s*(\d+\s+\d+\s+R|<<)/.test(txt))}return ENC.get(f)}
 let lkTok=0;
-async function lockNote(){if(ID==='unlock'||!ACC.includes('.pdf'))return;const my=++lkTok,now=[...files],flags=await Promise.all(now.map(isLocked));if(my!==lkTok)return;
+async function lockNote(){if(ID==='unlock'||!ACC.includes('.pdf'))return;const my=++lkTok,now=[...files],flags=await Promise.all(now.map(f=>isImg(f)?false:isLocked(f)));if(my!==lkTok)return;
  let box=$('#locked');const bad=now.filter((f,i)=>flags[i]);if(!bad.length){if(box)box.remove();return}
  if(!box){box=document.createElement('div');box.id='locked';box.className='alert alert-warning';box.setAttribute('role','alert');$('#list').before(box)}
  const[msg,rm,btn]=LOCKED[LANG]||LOCKED.en;$('#run').disabled=true;

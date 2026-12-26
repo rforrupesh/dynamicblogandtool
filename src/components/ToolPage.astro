@@ -9,7 +9,7 @@ const { lang, id } = Astro.props; const I:any = icons.I;
 const x = tools.find(o => o.id === id);
 const img = id === 'jpg2pdf' || id === 'png2pdf';
 const V = Date.now().toString(36);
-const ACC:any = { jpg2pdf:'.jpg,.jpeg', png2pdf:'.png', txt2pdf:'.txt' };
+const ACC:any = { merge:'.pdf,.jpg,.jpeg,.png', jpg2pdf:'.jpg,.jpeg', png2pdf:'.png', txt2pdf:'.txt' };
 ---
 <Base lang={lang} alt={`tools/${id}/`} active={id} title={tl(x,lang).n} description={tl(x,lang).d}>
 <header><h1>{tl(x,lang).n} <button class="fav" data-fav={id} aria-label={S(lang,'fav')} aria-pressed="false" set:html={I.star}></button></h1><p class="sub">{tl(x,lang).d}</p></header>
