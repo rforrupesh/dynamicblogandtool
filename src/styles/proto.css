@@ -1398,3 +1398,6 @@ html.rptool.working #list{width:220px;margin:0 auto}
 #fab.atend span{max-width:220px;margin-left:8px}
 #fab.atend{padding:0 16px}
 @media(max-width:720px){html body #foot .fend{padding-bottom:76px}}
+
+/* social icons: neutral, YouTube stays red */
+#foot .fsoc{flex-wrap:wrap}#foot .fsoc a svg{color:var(--y-fg)!important}#foot .fsoc a[aria-label=YouTube] svg{color:#f00!important}
