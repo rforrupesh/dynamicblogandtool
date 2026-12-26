@@ -1411,3 +1411,6 @@ html.rptool.working #list{width:220px;margin:0 auto}
 #foot .fsoc a .rip{position:absolute;border-radius:50%;background:currentColor;opacity:.3;transform:scale(0);pointer-events:none;animation:socrip .55s cubic-bezier(.2,0,.2,1) forwards}
 #foot .fsoc a:hover .rip{background:#fff}
 @keyframes socrip{to{transform:scale(1);opacity:0}}
+
+/* blog cards: no shrink on press, only the ripple */
+html body .tool.post:active{transform:none!important}
