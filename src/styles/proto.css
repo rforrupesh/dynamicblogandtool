@@ -1348,3 +1348,13 @@ a.chip{text-decoration:none;display:inline-flex;align-items:center}
 .lk .yb{max-width:100%;justify-content:center}
 .lkone{position:relative;width:220px;height:280px;border-radius:14px;margin:0 auto 12px;flex:none}
 html:has(#locked) #status{display:none}
+/* "Done" screen: tick, file, download again */
+.proc[data-state=done] .pbox{text-align:center}
+.proc[data-state=done] .pt::before{content:"✓";display:grid;place-items:center;width:64px;height:64px;margin:0 auto 12px;border-radius:50%;background:#1f9d55;color:#fff;font-size:34px;line-height:1}
+.proc[data-state=done] .ptx{margin-top:0}
+.proc[data-state=done] .pres .result{flex-direction:column;align-items:stretch;gap:12px;text-align:center}
+.proc[data-state=done] .pres .result>div{min-width:0}
+.proc[data-state=done] .pres .result b{display:block;overflow-wrap:anywhere}
+.proc[data-state=done] .pres .result small{display:block}
+.proc[data-state=done] .pres .yb{width:100%;justify-content:center}
+.proc[data-state=done] .pact .yb{flex:1;justify-content:center}
