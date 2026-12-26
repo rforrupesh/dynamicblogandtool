@@ -1358,3 +1358,5 @@ html:has(#locked) #status{display:none}
 .proc[data-state=done] .pres .result small{display:block}
 .proc[data-state=done] .pres .yb{width:100%;justify-content:center}
 .proc[data-state=done] .pact .yb{flex:1;justify-content:center}
+.opts details.adv>summary{cursor:pointer;font-weight:600;font-size:14px;padding:6px 0;user-select:none}
+.opts details.adv>.orow{margin-top:10px}

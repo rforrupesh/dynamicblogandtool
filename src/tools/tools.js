@@ -84,15 +84,43 @@ const F={
 };
 const opts={};
 const ST={pg:[],slot:1,sig:null,wm:{cx:.5,cy:.5},bp:{page:0},doc:null};
-function buildOpts(){
- const box=document.createElement('div');box.id='opts';box.className='opts';
- (F[ID]||[]).forEach(f=>{
+
+/* ---------- advanced options (closed by default, so the panel stays short) ---------- */
+const sel=(k,en,es,o)=>({k,t:'select',l:T(en,es),o:o.map(([v,a,b])=>[v,T(a,b)])});
+const chk=(k,en,es)=>({k,t:'check',l:T(en,es)});
+const num=(k,en,es,def)=>({k,t:'number',l:T(en,es),def});
+const rngF=()=>({k:'pages',t:'text',l:T('Pages (empty = all), e.g. 1-3,5','Páginas (vacío = todas), p. ej. 1-3,5'),def:''});
+const colF=()=>sel('color','Colour','Color',[['','Default','Predeterminado'],['#000000','Black','Negro'],['#d0021b','Red','Rojo'],['#0057b8','Blue','Azul']]);
+const orient=()=>sel('orient','Orientation','Orientación',[['auto','Automatic','Automática'],['p','Portrait','Vertical'],['l','Landscape','Horizontal']]);
+const imgAdv=()=>[num('imargin','Margin on A4 / Letter (points)','Margen en A4 / Carta (puntos)',24),orient()];
+const ADV={
+ merge:[sel('isize','Page size for images','Tamaño de página para imágenes',[['A4','A4','A4'],['img','Same as the image','Igual a la imagen']]),chk('duplex','Start each file on a new sheet (two-sided printing)','Cada archivo empieza en hoja nueva (impresión a doble cara)')],
+ jpg2pdf:imgAdv(),png2pdf:imgAdv(),
+ compress:[sel('cq','Picture quality (Strong / Maximum only)','Calidad de imagen (solo Fuerte / Máxima)',[['','Set by level','Según el nivel'],['.8','High','Alta'],['.5','Medium','Media'],['.3','Low','Baja']]),chk('cgrey','Black and white (Strong / Maximum only)','Blanco y negro (solo Fuerte / Máxima)')],
+ grey:[sel('gs','Sharpness','Nitidez',[['1.6','Standard','Estándar'],['2.4','Sharp (bigger file)','Nítida (archivo más grande)'],['1.1','Small file','Archivo pequeño']])],
+ pdf2jpg:[sel('ifmt','Picture format','Formato de imagen',[['jpg','JPG','JPG'],['png','PNG','PNG']]),rngF()],
+ pdf2txt:[rngF(),chk('nohead','Leave out the page headings','Sin encabezados de página')],
+ txt2pdf:[num('fs','Text size','Tamaño del texto',11),num('tm','Margin (points)','Margen (puntos)',54),sel('tsize','Page size','Tamaño de página',[['A4','A4','A4'],['Letter','Letter','Carta']])],
+ numbers:[num('nfs','Text size','Tamaño del texto',11),colF(),chk('skip1','No number on the first page','Sin número en la primera página')],
+ watermark:[colF(),rngF()],
+ lock:[chk('noprint','Block printing','Bloquear impresión'),chk('nocopy','Block copying text','Bloquear copia de texto'),chk('noedit','Block editing','Bloquear edición')],
+ nup:[orient(),num('gap','Space between pages (points)','Espacio entre páginas (puntos)',8)]
+};
+const rgbHex=(h,d)=>h?PDFLib.rgb(...[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255)):d;
+const limit=(v,d,a,b)=>Math.max(a,Math.min(b,v===''||isNaN(+v)?d:+v));
+const tick=()=>new Promise(r=>setTimeout(r));
+function mkRow(f){
   const row=document.createElement('label');row.className='orow';row.htmlFor='o-'+f.k;
   if(f.t==='check'){row.innerHTML=`<input type="checkbox" id="o-${f.k}"> <span>${esc(f.l)}</span>`;row.className+=' ocheck'}
   else if(f.t==='select'){row.innerHTML=`<span>${esc(f.l)}</span><select id="o-${f.k}" class="form-select">${f.o.map(([v,n])=>`<option value="${v}">${esc(n)}</option>`).join('')}</select>`}
   else if(f.t==='pad'){row.innerHTML=`<span>${esc(f.l)}</span><canvas id="o-pad" width="360" height="130" class="pad" aria-label="${esc(f.l)}"></canvas><button type="button" class="yb sm" id="padclear">${T('Clear','Borrar')}</button>`;row.htmlFor='o-pad'}
   else row.innerHTML=`<span>${esc(f.l)}</span><input id="o-${f.k}" class="form-control" type="${f.t}" ${f.ph?`placeholder="${esc(f.ph)}"`:''} ${f.def!==undefined?`value="${esc(f.def)}"`:''} autocomplete="off">`;
-  box.append(row)});
+  return row}
+function buildOpts(){
+ const box=document.createElement('div');box.id='opts';box.className='opts';
+ (F[ID]||[]).forEach(f=>box.append(mkRow(f)));
+ if(!['viewer','count','info','pagesize'].includes(ID)){const d=document.createElement('details');d.className='adv';d.innerHTML=`<summary>⚙ ${T('Advanced options','Opciones avanzadas')}</summary>`;
+  [...(ADV[ID]||[]),{k:'outname',t:'text',l:T('Output file name','Nombre del archivo final'),ph:T('Automatic','Automático')}].forEach(f=>d.append(mkRow(f)));box.append(d)}
  return box}
 const get=k=>{const e=document.getElementById('o-'+k);return e?(e.type==='checkbox'?e.checked:e.value):''};
 /* signature pad */
@@ -108,9 +136,9 @@ function initPad(){const c=document.getElementById('o-pad');if(!c)return;const x
 /* ---------- the tools ---------- */
 const R={};
 R.merge=async()=>{const{PDFDocument}=await PL();const out=await PDFDocument.create();let i=0;
- for(const f of files){
+ for(const f of files){await tick();if(get('duplex')&&out.getPageCount()%2){const l=out.getPage(out.getPageCount()-1).getSize();out.addPage([l.width,l.height])}
   if(isImg(f)){let im;try{im=await out.embedJpg(await bitmapJpg(f))}catch(e){throw new Error(T('Could not read image: ','No se pudo leer la imagen: ')+f.name)}
-   let[pw,ph]=PAGES.A4;if(im.width>im.height)[pw,ph]=[ph,pw];const m=24,s=Math.min((pw-2*m)/im.width,(ph-2*m)/im.height),w=im.width*s,h=im.height*s,pg=out.addPage([pw,ph]);pg.drawImage(im,{x:(pw-w)/2,y:(ph-h)/2,width:w,height:h});rotPg(pg,f,0);progress(++i/files.length);continue}
+   const own=get('isize')==='img';let[pw,ph]=own?[im.width,im.height]:PAGES.A4;if(!own&&im.width>im.height)[pw,ph]=[ph,pw];const m=own?0:24,s=Math.min((pw-2*m)/im.width,(ph-2*m)/im.height),w=im.width*s,h=im.height*s,pg=out.addPage([pw,ph]);pg.drawImage(im,{x:(pw-w)/2,y:(ph-h)/2,width:w,height:h});rotPg(pg,f,0);progress(++i/files.length);continue}
   const src=await load(f),rm=PGX.get(f),idx=src.getPageIndices().filter(k=>!(rm&&rm.has(k)));if(idx.length)(await out.copyPages(src,idx)).forEach((p,q)=>{rotPg(p,f,idx[q]);out.addPage(p)});progress(++i/files.length)}
   if(!out.getPageCount())throw new Error(T('Every page was removed. Keep at least one page.','Se quitaron todas las páginas. Deja al menos una.'));
  return[{name:'merged.pdf',blob:pdfBlob(await out.save({objectsPerTick:5000}))}]};
@@ -127,7 +155,7 @@ R.duplicate=async()=>{const s=await load(files[0]);const n=s.getPageCount();cons
  if(idx.length>3000)throw new Error(T('That would make too many pages.','Eso crearía demasiadas páginas.'));
  const d=await mkDoc(s,idx);return[{name:base(files[0])+'-copies.pdf',blob:pdfBlob(await d.save({objectsPerTick:5000}))}]};
 R.nup=async()=>{const{PDFDocument,rgb}=await PL();const s=await load(files[0]);const d=await PDFDocument.create();const per=+get('per')||4;
- const L={2:[2,1,true],3:[3,1,true],4:[2,2,false],6:[3,2,true],8:[4,2,true],9:[3,3,false]}[per]||[2,2,false];const[cols,rows,land]=L;const sw=land?841.89:595.28,sh=land?595.28:841.89,m=18,gap=8;
+ const L={2:[2,1,true],3:[3,1,true],4:[2,2,false],6:[3,2,true],8:[4,2,true],9:[3,3,false]}[per]||[2,2,false];let[cols,rows,land]=L;const o=get('orient');if((o==='p'&&land)||(o==='l'&&!land)){land=!land;[cols,rows]=[rows,cols]}const sw=land?841.89:595.28,sh=land?595.28:841.89,m=18,gap=limit(get('gap'),8,0,60);
  const emb=await d.embedPages(ST.pv?s.getPages().slice(0,per*2):s.getPages());const cw=(sw-2*m-gap*(cols-1))/cols,ch=(sh-2*m-gap*(rows-1))/rows;
  for(let i=0;i<emb.length;i+=per){const pg=d.addPage([sw,sh]);for(let k=0;k<per&&i+k<emb.length;k++){const e=emb[i+k],sc=Math.min(cw/e.width,ch/e.height),w=e.width*sc,h=e.height*sc;const c=k%cols,r=Math.floor(k/cols);
    const x=m+c*(cw+gap)+(cw-w)/2,y=sh-m-r*(ch+gap)-ch+(ch-h)/2;pg.drawPage(e,{x,y,width:w,height:h});if(get('border'))pg.drawRectangle({x,y,width:w,height:h,borderColor:rgb(.6,.6,.6),borderWidth:.5})}
@@ -147,14 +175,14 @@ const moved=()=>ST.pg.some((p,k)=>p.i!==k);
 R.rotate=async()=>{if(!ST.pg.some(p=>p.rot%360||p.del)&&!moved())throw new Error(T('Rotate at least one page first.','Gira primero al menos una página.'));const s=await load(files[0]);const d=await mkDoc(s,ST.pg.map(p=>p.i));return[{name:base(files[0])+'-rotated.pdf',blob:pdfBlob(await d.save({objectsPerTick:5000}))}]};
 R.reorder=async()=>{const{PDFDocument}=await PL();const src=await load(files[0]);const d=await PDFDocument.create();const kp=ST.pg.filter(p=>!p.del);if(!kp.length)throw new Error(T('You cannot delete every page.','No puedes eliminar todas las páginas.'));(await d.copyPages(src,kp.map(p=>p.i))).forEach((p,k)=>{if(kp[k].rot)p.setRotation(PLr(p,kp[k].rot));d.addPage(p)});return[{name:base(files[0])+'-reordered.pdf',blob:pdfBlob(await d.save({objectsPerTick:5000}))}]};
 R.delete=async()=>{if(!ST.pg.some(p=>p.del)&&!moved())throw new Error(T('Click the pages you want to delete.','Haz clic en las páginas que quieres eliminar.'));const s=await load(files[0]);const d=await mkDoc(s,ST.pg.map(p=>p.i));return[{name:base(files[0])+'-edited.pdf',blob:pdfBlob(await d.save({objectsPerTick:5000}))}]};
-R.numbers=async()=>{const{StandardFonts,rgb}=await PL();const d=await load(files[0]);const f=await d.embedFont(StandardFonts.Helvetica);const pos=get('pos'),fmt=get('fmt'),st=+get('start')||1,N=d.getPageCount();
- d.getPages().forEach((p,i)=>{const{width:w,height:h}=p.getSize();const s=fmt==='of'?`${i+st} ${T('of','de')} ${N+st-1}`:String(i+st);const tw=f.widthOfTextAtSize(s,11);
-  const x=pos.endsWith('c')?(w-tw)/2:pos.endsWith('r')?w-tw-36:36,y=pos.startsWith('b')?28:h-38;p.drawText(s,{x,y,size:11,font:f,color:rgb(.2,.2,.2)})});
+R.numbers=async()=>{const{StandardFonts,rgb}=await PL();const d=await load(files[0]);const f=await d.embedFont(StandardFonts.Helvetica);const pos=get('pos'),fmt=get('fmt'),st=+get('start')||1,N=d.getPageCount(),fs=limit(get('nfs'),11,6,48);
+ d.getPages().forEach((p,i)=>{if(!i&&get('skip1'))return;const{width:w,height:h}=p.getSize();const s=fmt==='of'?`${i+st} ${T('of','de')} ${N+st-1}`:String(i+st);const tw=f.widthOfTextAtSize(s,fs);
+  const x=pos.endsWith('c')?(w-tw)/2:pos.endsWith('r')?w-tw-36:36,y=pos.startsWith('b')?28:h-27-fs;p.drawText(s,{x,y,size:fs,font:f,color:rgbHex(get('color'),rgb(.2,.2,.2))})});
  return[{name:base(files[0])+'-numbered.pdf',blob:pdfBlob(await d.save({objectsPerTick:5000}))}]};
 R.watermark=async()=>{const{StandardFonts,rgb,degrees}=await PL();const d=await load(files[0]);const f=await d.embedFont(StandardFonts.HelveticaBold);const txt=get('text').trim();if(!txt)throw new Error(T('Write the watermark text.','Escribe el texto de la marca de agua.'));
  const size=+get('size')||60,op=+get('op'),ang=+get('angle');const clean=[...txt].filter(c=>{try{f.encodeText(c);return true}catch(e){return false}}).join('')||'*';
- d.getPages().forEach(p=>{const{width:w,height:h}=p.getSize();const tw=f.widthOfTextAtSize(clean,size),r=ang*Math.PI/180;
-  const cx=ST.wm.cx*w,cy=(1-ST.wm.cy)*h,x=cx-(tw/2)*Math.cos(r)+(size/3)*Math.sin(r),y=cy-(tw/2)*Math.sin(r)-(size/3)*Math.cos(r);p.drawText(clean,{x,y,size,font:f,color:rgb(.45,.45,.5),opacity:op,rotate:degrees(ang)})});
+ const pick=new Set(ranges(get('pages'),d.getPageCount(),true));d.getPages().forEach((p,i)=>{if(!pick.has(i))return;const{width:w,height:h}=p.getSize();const tw=f.widthOfTextAtSize(clean,size),r=ang*Math.PI/180;
+  const cx=ST.wm.cx*w,cy=(1-ST.wm.cy)*h,x=cx-(tw/2)*Math.cos(r)+(size/3)*Math.sin(r),y=cy-(tw/2)*Math.sin(r)-(size/3)*Math.cos(r);p.drawText(clean,{x,y,size,font:f,color:rgbHex(get('color'),rgb(.45,.45,.5)),opacity:op,rotate:degrees(ang)})});
  return[{name:base(files[0])+'-watermark.pdf',blob:pdfBlob(await d.save({objectsPerTick:5000}))}]};
 R.crop=async()=>{const d=await load(files[0]);const k=72/25.4,t=+get('t')*k,r=+get('r')*k,b=+get('b')*k,l=+get('l')*k;
  d.getPages().forEach(p=>{const{x,y,width:w,height:h}=p.getMediaBox();if(w-l-r<20||h-t-b<20)throw new Error(T('The margins are too large for this page.','Los márgenes son demasiado grandes para esta página.'));p.setCropBox(x+l,y+b,w-l-r,h-t-b)});
@@ -167,26 +195,26 @@ async function rasterPdf(file,scale,type,q,grey){const{PDFDocument}=await PL();c
  return out.save()}
 R.compress=async()=>{const mode=get('mode');const orig=files[0].size;let bytes;
  if(mode==='light'){const d=await load(files[0],{updateMetadata:false});bytes=await d.save({useObjectStreams:true})}
- else bytes=await rasterPdf(files[0],mode==='med'?1.4:1,'jpeg',mode==='med'?.62:.4,false);
+ else bytes=await rasterPdf(files[0],mode==='med'?1.4:1,'jpeg',+get('cq')||(mode==='med'?.62:.4),!!get('cgrey'));
  if(bytes.length>=orig)return[{name:base(files[0])+'-compressed.pdf',blob:pdfBlob(bytes),note:T('This file was already small, so the result is not smaller. Try a stronger level.','Este archivo ya era liviano, así que no se redujo. Prueba un nivel más fuerte.')}];
  return[{name:base(files[0])+'-compressed.pdf',blob:pdfBlob(bytes),note:`${mb(orig)} → ${mb(bytes.length)} (−${Math.round((1-bytes.length/orig)*100)}%)`}]};
-R.grey=async()=>[{name:base(files[0])+'-grey.pdf',blob:pdfBlob(await rasterPdf(files[0],1.6,'jpeg',.85,true)),note:T('Pages are converted to images, so the text can no longer be selected.','Las páginas pasan a imagen, así que el texto ya no se puede seleccionar.')}];
+R.grey=async()=>[{name:base(files[0])+'-grey.pdf',blob:pdfBlob(await rasterPdf(files[0],+get('gs')||1.6,'jpeg',.85,true)),note:T('Pages are converted to images, so the text can no longer be selected.','Las páginas pasan a imagen, así que el texto ya no se puede seleccionar.')}];
 R.flatten=async()=>{const d=await load(files[0]);const form=d.getForm();const n=form.getFields().length;form.flatten();return[{name:base(files[0])+'-flat.pdf',blob:pdfBlob(await d.save({objectsPerTick:5000})),note:n?T(`${n} form fields flattened.`,`${n} campos de formulario aplanados.`):T('This file had no form fields.','Este archivo no tenía campos de formulario.')}]};
 R.meta=async()=>{const{PDFDocument}=await PL();const d=await load(files[0],{updateMetadata:false});d.setTitle('');d.setAuthor('');d.setSubject('');d.setKeywords([]);d.setCreator('');d.setProducer('');
  return[{name:base(files[0])+'-clean.pdf',blob:pdfBlob(await d.save({objectsPerTick:5000})),note:T('Title, author, subject, keywords, creator and producer were cleared.','Se borraron título, autor, asunto, palabras clave, creador y productor.')}]};
 async function bitmapJpg(file){const bm=await createImageBitmap(file,{imageOrientation:'from-image'});const c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0);bm.close();const b=await toBlob(c,'image/jpeg',.92);c.width=c.height=0;return new Uint8Array(await b.arrayBuffer())}
 const ROT=new WeakMap();
 async function imgs2pdf(png){const{PDFDocument}=await PL();const d=await PDFDocument.create();const sz=get('size');let i=0;
- for(const f of files){let im;try{const r=ROT.get(f)||0;if(r){const bm=await createImageBitmap(f),odd=r%180,c=document.createElement('canvas');c.width=odd?bm.height:bm.width;c.height=odd?bm.width:bm.height;const x=c.getContext('2d');x.translate(c.width/2,c.height/2);x.rotate(r*Math.PI/180);x.drawImage(bm,-bm.width/2,-bm.height/2);bm.close();const bl=await toBlob(c,png?'image/png':'image/jpeg',.92);c.width=c.height=0;const by=new Uint8Array(await bl.arrayBuffer());im=png?await d.embedPng(by):await d.embedJpg(by)}else im=png?await d.embedPng(await bytesOf(f)):await d.embedJpg(await bitmapJpg(f))}catch(e){throw new Error(T('Could not read image: ','No se pudo leer la imagen: ')+f.name)}
+ for(const f of files){await tick();let im;try{const r=ROT.get(f)||0;if(r){const bm=await createImageBitmap(f),odd=r%180,c=document.createElement('canvas');c.width=odd?bm.height:bm.width;c.height=odd?bm.width:bm.height;const x=c.getContext('2d');x.translate(c.width/2,c.height/2);x.rotate(r*Math.PI/180);x.drawImage(bm,-bm.width/2,-bm.height/2);bm.close();const bl=await toBlob(c,png?'image/png':'image/jpeg',.92);c.width=c.height=0;const by=new Uint8Array(await bl.arrayBuffer());im=png?await d.embedPng(by):await d.embedJpg(by)}else im=png?await d.embedPng(await bytesOf(f)):await d.embedJpg(await bitmapJpg(f))}catch(e){throw new Error(T('Could not read image: ','No se pudo leer la imagen: ')+f.name)}
   if(sz==='img'){d.addPage([im.width,im.height]).drawImage(im,{x:0,y:0,width:im.width,height:im.height})}
-  else{let[pw,ph]=PAGES[sz];if(im.width>im.height)[pw,ph]=[ph,pw];const m=24,s=Math.min((pw-2*m)/im.width,(ph-2*m)/im.height),w=im.width*s,h=im.height*s;d.addPage([pw,ph]).drawImage(im,{x:(pw-w)/2,y:(ph-h)/2,width:w,height:h})}
+  else{let[pw,ph]=PAGES[sz];const o=get('orient');if(o==='l'||(o!=='p'&&im.width>im.height))[pw,ph]=[ph,pw];const m=limit(get('imargin'),24,0,150),s=Math.min((pw-2*m)/im.width,(ph-2*m)/im.height),w=im.width*s,h=im.height*s;d.addPage([pw,ph]).drawImage(im,{x:(pw-w)/2,y:(ph-h)/2,width:w,height:h})}
   progress(++i/files.length)}
  return[{name:'images.pdf',blob:pdfBlob(await d.save({objectsPerTick:5000}))}]}
 R.jpg2pdf=()=>imgs2pdf(false);R.png2pdf=()=>imgs2pdf(true);
-R.pdf2jpg=async()=>{const doc=await pjDoc(files[0]),sc=+get('q');
- const out=await mapPool(doc.numPages,CORES,async i=>{const{c}=await renderPage(doc,i+1,sc);const blob=await toBlob(c,'image/jpeg',.92);c.width=c.height=0;return{name:`${base(files[0])}-${i+1}.jpg`,blob}});
+R.pdf2jpg=async()=>{const doc=await pjDoc(files[0]),sc=+get('q');const png=get('ifmt')==='png',ext=png?'.png':'.jpg',pick=ranges(get('pages'),doc.numPages,true);
+ const out=await mapPool(pick.length,CORES,async i=>{const{c}=await renderPage(doc,pick[i]+1,sc);const blob=await toBlob(c,png?'image/png':'image/jpeg',.92);c.width=c.height=0;return{name:`${base(files[0])}-${pick[i]+1}${ext}`,blob}});
  if(out.length===1)return out;const Z=await ZIP();const z=new Z();out.forEach(o=>z.file(o.name,o.blob,{compression:'STORE'}));return[{name:base(files[0])+'-images.zip',blob:await z.generateAsync({type:'blob',compression:'STORE'})}]};
-R.pdf2txt=async()=>{const doc=await pjDoc(files[0]);const pages=await lines(doc);const txt=pages.map((p,i)=>(pages.length>1?`--- ${T('Page','Página')} ${i+1} ---\n`:'')+p.map(l=>l.t).join('\n')).join('\n\n');
+R.pdf2txt=async()=>{const doc=await pjDoc(files[0]);const all=await lines(doc),pick=ranges(get('pages'),all.length,true),pages=pick.map(k=>all[k]);const txt=pages.map((p,i)=>(pages.length>1&&!get('nohead')?`--- ${T('Page','Página')} ${pick[i]+1} ---\n`:'')+p.map(l=>l.t).join('\n')).join('\n\n');
  if(!txt.replace(/---.*---|\s/g,''))throw new Error(T('No text found. This PDF may be a scan (pictures of pages).','No se encontró texto. Este PDF puede ser un escaneo (imágenes de páginas).'));
  return[{name:base(files[0])+'.txt',blob:new Blob([txt],{type:'text/plain;charset=utf-8'})}]};
 R.word=async()=>{const doc=await pjDoc(files[0]);const pages=await lines(doc);let html='';let any=false;
@@ -195,7 +223,7 @@ R.word=async()=>{const doc=await pjDoc(files[0]);const pages=await lines(doc);le
  const doc2=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>${esc(base(files[0]))}</title></head><body style="font-family:Calibri,Arial,sans-serif;font-size:11pt">${html}</body></html>`;
  return[{name:base(files[0])+'.doc',blob:new Blob(['\ufeff',doc2],{type:'application/msword'}),note:T('Text only: pictures and the exact layout are not kept. Open it with Word.','Solo texto: no se conservan las imágenes ni el diseño exacto. Ábrelo con Word.')}]};
 R.txt2pdf=async()=>{const{PDFDocument,StandardFonts,rgb}=await PL();const d=await PDFDocument.create();const f=await d.embedFont(StandardFonts.Helvetica);const text=(await files[0].text()).replace(/\r\n?/g,'\n').replace(/\t/g,'    ');
- const [W,H]=PAGES.A4,m=54,size=11,lh=15,maxW=W-2*m;const safe=s=>[...s].map(c=>{try{f.encodeText(c);return c}catch(e){return '?'}}).join('');
+ const [W,H]=PAGES[get('tsize')]||PAGES.A4,m=limit(get('tm'),54,0,200),size=limit(get('fs'),11,6,48),lh=size*15/11,maxW=W-2*m;const safe=s=>[...s].map(c=>{try{f.encodeText(c);return c}catch(e){return '?'}}).join('');
  let page=d.addPage([W,H]),y=H-m;const put=s=>{if(y<m){page=d.addPage([W,H]);y=H-m}if(s)page.drawText(s,{x:m,y,size,font:f,color:rgb(.1,.1,.1)});y-=lh};
  for(const raw of text.split('\n')){const line=safe(raw);if(!line){put('');continue}let cur='';
   for(const word of line.split(' ')){const t=cur?cur+' '+word:word;if(f.widthOfTextAtSize(t,size)<=maxW)cur=t;else{if(cur)put(cur);let w=word;while(f.widthOfTextAtSize(w,size)>maxW){let k=w.length;while(k>1&&f.widthOfTextAtSize(w.slice(0,k),size)>maxW)k--;put(w.slice(0,k));w=w.slice(k)}cur=w}}
@@ -203,7 +231,8 @@ R.txt2pdf=async()=>{const{PDFDocument,StandardFonts,rgb}=await PL();const d=awai
  return[{name:base(files[0])+'.pdf',blob:pdfBlob(await d.save({objectsPerTick:5000}))}]};
 async function qpdf(){const m=await import(__u('vendor/qpdf/qpdf.mjs'));return m.default({locateFile:()=>__u('vendor/qpdf/qpdf.wasm'),print:()=>{},printErr:()=>{}})}
 R.lock=async()=>{const p=get('pw'),p2=get('pw2');if(p.length<1)throw new Error(T('Write a password.','Escribe una contraseña.'));if(p!==p2)throw new Error(T('The passwords do not match.','Las contraseñas no coinciden.'));
- const q=await qpdf();q.FS.writeFile('/in.pdf',await bytesOf(files[0]));try{q.callMain(['--encrypt',p,p,'256','--','/in.pdf','/out.pdf'])}catch(e){}
+ const q=await qpdf();q.FS.writeFile('/in.pdf',await bytesOf(files[0]));const deny=[get('noprint')&&'--print=none',get('nocopy')&&'--extract=n',get('noedit')&&'--modify=none'].filter(Boolean);const owner=deny.length?[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join(''):p;
+ try{q.callMain(['--encrypt',p,owner,'256',...deny,'--','/in.pdf','/out.pdf'])}catch(e){}
  let out;try{out=q.FS.readFile('/out.pdf')}catch(e){throw new Error(T('Could not protect this file.','No se pudo proteger este archivo.'))}
  return[{name:base(files[0])+'-protected.pdf',blob:pdfBlob(out),note:T('Keep your password safe. It cannot be recovered.','Guarda bien tu contraseña. No se puede recuperar.')}]};
 R.unlock=async()=>{const p=get('pw');const q=await qpdf();q.FS.writeFile('/in.pdf',await bytesOf(files[0]));
@@ -432,7 +461,8 @@ const BRAND=n=>/_unificarpdf_com(\.[^.]+)?$/.test(n)?n:n.replace(/(\.[A-Za-z0-9]
 $('#run').onclick=async()=>{const btn=$('#run');btn.disabled=true;clearOut();cancelled=false;PR.open(tl_(ID));PR.set(.02);
  try{const res=await R[ID]();out.innerHTML='';
   if(res.info){PR.close();const t=document.createElement('table');t.className='table infotab';t.innerHTML='<tbody>'+res.info.map(([a,b])=>`<tr><th scope="row">${esc(a)}</th><td>${esc(b)}</td></tr>`).join('')+'</tbody>';out.append(t)}
-  else{res.forEach(o=>{o.name=BRAND(o.name);const url=URL.createObjectURL(o.blob);const d=document.createElement('div');d.className='result';
+  else{const nm=String(get('outname')||'').replace(/[\\/:*?"<>|]+/g,'').trim().replace(/\.[a-z0-9]{2,4}$/i,'');if(nm)res.forEach((o,i)=>{o.name=nm+(res.length>1?'-'+(i+1):'')+(o.name.match(/\.[^.]+$/)||[''])[0]});
+   res.forEach(o=>{o.name=BRAND(o.name);const url=URL.createObjectURL(o.blob);const d=document.createElement('div');d.className='result';
    d.innerHTML=`<div><b>${esc(o.name)}</b><small>${mb(o.blob.size)}${o.note?' · '+esc(o.note):''}</small></div><a class="yb pri" download="${esc(o.name)}" href="${url}">${T('Download','Descargar')}</a>`;out.append(d)});
    PR.set(1);PR.done(res);$('#status').textContent=T('Done. Your file never left this device.','Listo. Tu archivo nunca salió de este dispositivo.')}}
  catch(e){if(e.message==='cancelled'){PR.close();$('#status').textContent=T('Cancelled.','Cancelado.')}else{console.error(e);PR.fail(e.message||String(e));$('#status').textContent=e.message||String(e);$('#status').classList.add('err')}}
