@@ -35,6 +35,7 @@ function ranges(str,n,allowEmpty){
  }
  return out;
 }
+const inked=pages=>{pages.forEach(p=>{if(!p.node.Contents())p.drawRectangle({x:0,y:0,width:0,height:0,opacity:0})});return pages};
 async function load(file,opts){const {PDFDocument}=await PL();
  try{return await PDFDocument.load(await bytesOf(file),{parseSpeed:5000,...(opts||{})})}
  catch(e){if(/encrypt/i.test(e.message))throw new Error(T('This PDF is password protected. Use the Unlock PDF tool first.','Este PDF tiene contraseña. Usa primero la herramienta Desbloquear PDF.'));throw new Error(T('This file could not be read as a PDF.','No se pudo leer este archivo como PDF.'))}}
@@ -156,16 +157,16 @@ R.duplicate=async()=>{const s=await load(files[0]);const n=s.getPageCount();cons
  const d=await mkDoc(s,idx);return[{name:base(files[0])+'-copies.pdf',blob:pdfBlob(await d.save({objectsPerTick:5000}))}]};
 R.nup=async()=>{const{PDFDocument,rgb}=await PL();const s=await load(files[0]);const d=await PDFDocument.create();const per=+get('per')||4;
  const L={2:[2,1,true],3:[3,1,true],4:[2,2,false],6:[3,2,true],8:[4,2,true],9:[3,3,false]}[per]||[2,2,false];let[cols,rows,land]=L;const o=get('orient');if((o==='p'&&land)||(o==='l'&&!land)){land=!land;[cols,rows]=[rows,cols]}const sw=land?841.89:595.28,sh=land?595.28:841.89,m=18,gap=limit(get('gap'),8,0,60);
- const emb=await d.embedPages(ST.pv?s.getPages().slice(0,per*2):s.getPages());const cw=(sw-2*m-gap*(cols-1))/cols,ch=(sh-2*m-gap*(rows-1))/rows;
+ const emb=await d.embedPages(inked(ST.pv?s.getPages().slice(0,per*2):s.getPages()));const cw=(sw-2*m-gap*(cols-1))/cols,ch=(sh-2*m-gap*(rows-1))/rows;
  for(let i=0;i<emb.length;i+=per){const pg=d.addPage([sw,sh]);for(let k=0;k<per&&i+k<emb.length;k++){const e=emb[i+k],sc=Math.min(cw/e.width,ch/e.height),w=e.width*sc,h=e.height*sc;const c=k%cols,r=Math.floor(k/cols);
    const x=m+c*(cw+gap)+(cw-w)/2,y=sh-m-r*(ch+gap)-ch+(ch-h)/2;pg.drawPage(e,{x,y,width:w,height:h});if(get('border'))pg.drawRectangle({x,y,width:w,height:h,borderColor:rgb(.6,.6,.6),borderWidth:.5})}
   progress(Math.min(1,(i+per)/emb.length))}
  return[{name:base(files[0])+'-'+per+'up.pdf',blob:pdfBlob(await d.save({objectsPerTick:5000}))}]};
-R.resize=async()=>{const{PDFDocument}=await PL();const s=await load(files[0]);const d=await PDFDocument.create();const[a,b]=PAGES[get('to')]||PAGES.A4;const pgs=ST.pv?s.getPages().slice(0,2):s.getPages();const emb=await d.embedPages(pgs);
+R.resize=async()=>{const{PDFDocument}=await PL();const s=await load(files[0]);const d=await PDFDocument.create();const[a,b]=PAGES[get('to')]||PAGES.A4;const pgs=ST.pv?s.getPages().slice(0,2):s.getPages();const emb=await d.embedPages(inked(pgs));
  emb.forEach((e,i)=>{const land=e.width>e.height;const tw=land?b:a,th=land?a:b;const sc=Math.min(tw/e.width,th/e.height),w=e.width*sc,h=e.height*sc;d.addPage([tw,th]).drawPage(e,{x:(tw-w)/2,y:(th-h)/2,width:w,height:h})});
  return[{name:base(files[0])+'-'+get('to')+'.pdf',blob:pdfBlob(await d.save({objectsPerTick:5000}))}]};
 R.margins=async()=>{const{PDFDocument}=await PL();const s=await load(files[0]);const d=await PDFDocument.create();const m=Math.max(0,Math.min(200,+get('mm')||0))*MM;if(!m)throw new Error(T('Enter a margin bigger than 0.','Escribe un margen mayor que 0.'));
- const emb=await d.embedPages(ST.pv?s.getPages().slice(0,2):s.getPages());emb.forEach(e=>d.addPage([e.width+2*m,e.height+2*m]).drawPage(e,{x:m,y:m}));
+ const emb=await d.embedPages(inked(ST.pv?s.getPages().slice(0,2):s.getPages()));emb.forEach(e=>d.addPage([e.width+2*m,e.height+2*m]).drawPage(e,{x:m,y:m}));
  return[{name:base(files[0])+'-margins.pdf',blob:pdfBlob(await d.save({objectsPerTick:5000}))}]};
 R.split=async()=>{const{PDFDocument}=await PL();const src=await load(files[0]);const sp=ST.pg.filter(p=>p.sel&&!p.del);const idx=sp.map(p=>p.i);if(!idx.length)throw new Error(T('Choose at least one page to extract.','Elige al menos una página para extraer.'));
  if(get('each')){const Z=await ZIP();const z=new Z();for(let k=0;k<idx.length;k++){const d=await PDFDocument.create();d.addPage((await d.copyPages(src,[idx[k]]))[0]);z.file(`${base(files[0])}-${idx[k]+1}.pdf`,await d.save({objectsPerTick:5000}));progress((k+1)/idx.length)}
@@ -392,24 +393,25 @@ async function report(){const my=++rpTok;let box=$('#report');const f=files[0];i
   const G=Object.values(groups).sort((a,b)=>b.pages.length-a.pages.length);
   const name=g=>sizeName(g.w,g.h)||T('Custom','Personalizado'),dim=g=>`${Math.round(g.w/72*25.4)} × ${Math.round(g.h/72*25.4)} mm`,way=g=>g.w>g.h?T('Landscape','Horizontal'):T('Portrait','Vertical');
   const runs=a=>{const r=[];a.forEach(x=>{const l=r[r.length-1];if(l&&x===l[1]+1)l[1]=x;else r.push([x,x])});return r.map(([x,y])=>x===y?x:x+'-'+y).join(', ')};
-  const tile=(l,v,sub)=>`<div class="rtile"><small>${l}</small><b>${esc(v)}</b>${sub?`<span>${esc(sub)}</span>`:''}</div>`;
-  const rows=a=>`<dl class="rrows">${a.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
-  let html='',copy='';
-  if(ID==='count'){const port=pages.length-G.filter(g=>g.w>g.h).reduce((a,g)=>a+g.pages.length,0);
-   html=`<div class="rhero"><b>${n}</b><span>${T(n===1?'page':'pages',n===1?'página':'páginas')}</span></div><div class="rgrid">`+
-    tile(T('File size','Tamaño del archivo'),mb(f.size),`≈ ${mb(f.size/n)} ${T('per page','por página')}`)+
-    tile(T('Paper size','Tamaño de papel'),G.length>1?T('Mixed','Mixto'):name(G[0]),G.length>1?`${G.length} ${T('different sizes','tamaños distintos')}`:dim(G[0]))+
-    tile(T('Orientation','Orientación'),port===n?T('Portrait','Vertical'):!port?T('Landscape','Horizontal'):T('Mixed','Mixta'),port&&port<n?`${port} + ${n-port}`:'')+
-    tile(T('Two-sided printing','Impresión a doble cara'),`${Math.ceil(n/2)} ${T('sheets','hojas')}`)+`</div>`;
-   copy=`${f.name}: ${n} ${T('pages','páginas')}, ${mb(f.size)}`}
-  else if(ID==='pagesize'){html=`<div class="rgrid">${G.map(g=>tile(way(g),name(g),`${dim(g)} · ${g.pages.length} ${T('pages','páginas')}: ${runs(g.pages)}`)).join('')}</div>`;
+  const row=(l,v,sub)=>`<div class="rr"><dt>${l}</dt><dd>${esc(v)}${sub?`<small>${esc(sub)}</small>`:''}</dd></div>`;
+  const paper=G.length>1?T('Mixed','Mixto'):name(G[0]);
+  let rows='',copy='';
+  if(ID==='count'){const land=G.filter(g=>g.w>g.h).reduce((a,g)=>a+g.pages.length,0);
+   rows=row(T('Pages','Páginas'),n)+row(T('File size','Tamaño del archivo'),mb(f.size),`≈ ${mb(f.size/n)} ${T('per page','por página')}`)+
+    row(T('Paper size','Tamaño de papel'),paper,G.length>1?`${G.length} ${T('different sizes','tamaños distintos')}`:dim(G[0]))+
+    row(T('Orientation','Orientación'),!land?T('Portrait','Vertical'):land===n?T('Landscape','Horizontal'):T('Mixed','Mixta'))+
+    row(T('Sheets if printed on both sides','Hojas a doble cara'),Math.ceil(n/2));
+   copy=`${f.name}: ${n} ${T('pages','páginas')}, ${mb(f.size)}, ${paper}`}
+  else if(ID==='pagesize'){rows=G.map(g=>row(`${name(g)} · ${way(g)}`,dim(g),`${T('Pages','Páginas')} ${runs(g.pages)}`)).join('');
    copy=G.map(g=>`${name(g)} (${dim(g)}): ${runs(g.pages)}`).join('\n')}
   else{const dt=x=>x?x.toLocaleString(ES?'es-CO':undefined):'-';
    const a=[[T('Title','Título'),d.getTitle()||'-'],[T('Author','Autor'),d.getAuthor()||'-'],[T('Subject','Asunto'),d.getSubject()||'-'],[T('Keywords','Palabras clave'),d.getKeywords()||'-'],[T('Created with','Creado con'),d.getCreator()||'-'],[T('Producer','Productor'),d.getProducer()||'-'],[T('Created','Creado'),dt(d.getCreationDate())],[T('Modified','Modificado'),dt(d.getModificationDate())]];
-   html=`<div class="rgrid">`+tile(T('Pages','Páginas'),n)+tile(T('File size','Tamaño'),mb(f.size))+tile(T('Paper size','Tamaño de papel'),G.length>1?T('Mixed','Mixto'):name(G[0]))+`</div>`+rows(a);
-   copy=a.map(([k,v])=>k+': '+v).join('\n')}
-  box.innerHTML=html+`<button type="button" class="yb pri" id="rcopy">${T('Copy result','Copiar resultado')}</button>`;
-  const b=box.querySelector('#rcopy');b.onclick=()=>navigator.clipboard.writeText(copy).then(()=>b.textContent=T('Copied ✓','Copiado ✓'),()=>b.textContent=T('Could not copy','No se pudo copiar'))}
+   rows=a.map(([k,v])=>row(k,v)).join('');copy=a.map(([k,v])=>k+': '+v).join('\n')}
+  box.innerHTML=`<div class="rcard"><div class="rhead"><div class="rthumb"></div><div class="rmeta"><h2></h2><p>${n} ${T(n===1?'page':'pages',n===1?'página':'páginas')} · ${mb(f.size)} · ${esc(paper)}</p></div></div><dl>${rows}</dl><div class="ract"><button type="button" class="rbtn" id="rcopy">${T('Copy','Copiar')}</button><button type="button" class="rbtn fill" id="rpick">${T('Choose another file','Elegir otro archivo')}</button></div></div>`;
+  box.querySelector('h2').textContent=f.name;
+  pjDoc(f).then(x=>renderPage(x,1,.35)).then(({c})=>{if(my===rpTok)box.querySelector('.rthumb').append(c)},()=>{});
+  box.querySelector('#rpick').onclick=()=>$('#file').click();
+  const bt=box.querySelector('#rcopy');bt.onclick=()=>navigator.clipboard.writeText(copy).then(()=>bt.textContent=T('Copied ✓','Copiado ✓'),()=>bt.textContent=T('Could not copy','No se pudo copiar'))}
  catch(e){if(my===rpTok)box.innerHTML=`<p class="rwait">${esc(e.message||String(e))}</p>`}}
 if(REPORT)document.documentElement.classList.add('rptool');
 const list=(quiet)=>{lockNote();if(REPORT)report();const box=$('#list');box.innerHTML='';const multi=MULTI.includes(ID);
@@ -490,6 +492,31 @@ const PR=(()=>{const el=document.createElement('div');el.className='proc';el.hid
  addEventListener('keydown',e=>{if(el.hidden&&state!=='work')return;if(e.key==='Escape'){e.preventDefault();state==='work'?(cancelled=true):api.close()}});
  return api})();
 const BRAND=n=>/_unificarpdf_com(\.[^.]+)?$/.test(n)?n:n.replace(/(\.[A-Za-z0-9]+)?$/,m=>'_unificarpdf_com'+(m||''));window.__brand=BRAND;
+/* ---------- ready check: say what is missing before the click, not after it ---------- */
+const FACT=new WeakMap();
+function fact(f){if(!FACT.has(f)){const v={};FACT.set(f,v);(async()=>{try{
+  if(ID==='flatten'){const d=await load(f);v.nofields=!d.getForm().getFields().length}
+  else{const d=await pjDoc(f);let t='';for(let i=1;i<=Math.min(d.numPages,5)&&!t;i++)t=(await(await d.getPage(i)).getTextContent()).items.map(x=>x.str).join('').trim();v.notext=!t&&d.numPages<=5}}catch(e){}})()}return FACT.get(f)}
+async function readiness(){const f=files[0];
+ if((ID==='merge'||ID==='addpages')&&files.length<2)return[false,T('Add at least one more file.','Añade al menos un archivo más.')];
+ const locked=await Promise.all(files.map(x=>isImg(x)?false:isLocked(x)));
+ if(ID==='unlock'){if(!locked[0])return[false,T('This file has no password, so there is nothing to unlock.','Este archivo no tiene contraseña; no hay nada que desbloquear.')];return get('pw')?[true,'']:[false,T('Type the current password.','Escribe la contraseña actual.')]}
+ if(ACC.includes('.pdf')&&locked.includes(true))return[false,''];
+ if(ID==='lock'){const a=get('pw'),b=get('pw2');return !a?[false,T('Type a password.','Escribe una contraseña.')]:a!==b?[false,b?T('The passwords do not match.','Las contraseñas no coinciden.'):T('Repeat the password.','Repite la contraseña.')]:[true,T('Passwords match ✓','Las contraseñas coinciden ✓')]}
+ if(ID==='sign'&&!ST.sig)return[false,T('Draw your signature first.','Dibuja primero tu firma.')];
+ if(ID==='watermark'&&!String(get('text')).trim())return[false,T('Write the watermark text.','Escribe el texto de la marca de agua.')];
+ if(ID==='margins'&&!(+get('mm')>0))return[false,T('Enter a margin bigger than 0.','Escribe un margen mayor que 0.')];
+ if(ID==='crop'&&!['t','r','b','l'].some(k=>+get(k)>0))return[false,T('Set how much to crop.','Indica cuánto recortar.')];
+ if((ID==='rotate'||ID==='delete')&&!(ST.pg.some(p=>p.rot%360||p.del)||moved()))return[false,ID==='rotate'?T('Rotate at least one page.','Gira al menos una página.'):T('Click the pages you want to delete.','Haz clic en las páginas que quieres eliminar.')];
+ if(ID==='split'&&ST.pg.length&&!ST.pg.some(p=>p.sel&&!p.del))return[false,T('Choose at least one page.','Elige al menos una página.')];
+ if(ID==='flatten'&&fact(f).nofields)return[true,T('This file has no form fields, so nothing will change.','Este archivo no tiene campos de formulario; no cambiará nada.')];
+ if((ID==='word'||ID==='pdf2txt')&&fact(f).notext)return[false,T('No text in this PDF. It looks like a scan (pictures of pages).','No hay texto en este PDF. Parece un escaneo.')];
+ return[true,'']}
+let gateTok=0;
+async function gate(){if(REPORT||!files.length){const h=$('#why');if(h)h.textContent='';return}if(PR.open_)return;const my=++gateTok,[ok,msg]=await readiness();if(my!==gateTok||PR.open_)return;
+ const run=$('#run');let h=$('#why');if(!h){h=document.createElement('p');h.id='why';h.setAttribute('role','status');run.before(h)}
+ if(run.disabled===ok)run.disabled=!ok;if(h.textContent!==msg)h.textContent=msg}
+setInterval(gate,300);
 $('#run').onclick=async()=>{const btn=$('#run');btn.disabled=true;clearOut();cancelled=false;PR.open(tl_(ID));PR.set(.02);
  try{const res=await R[ID]();out.innerHTML='';
   if(res.info){PR.close();const t=document.createElement('table');t.className='table infotab';t.innerHTML='<tbody>'+res.info.map(([a,b])=>`<tr><th scope="row">${esc(a)}</th><td>${esc(b)}</td></tr>`).join('')+'</tbody>';out.append(t)}

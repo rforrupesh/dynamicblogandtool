@@ -1360,20 +1360,28 @@ html:has(#locked) #status{display:none}
 .proc[data-state=done] .pact .yb{flex:1;justify-content:center}
 .opts details.adv>summary{cursor:pointer;font-weight:600;font-size:14px;padding:6px 0;user-select:none}
 .opts details.adv>.orow{margin-top:10px}
-/* report tools: answer on the board, no run button */
-html.rptool #run,html.rptool div:has(>#run){display:none!important}
-#report{width:min(640px,100%);margin:16px auto;display:flex;flex-direction:column;gap:12px}
-#report .rhero{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;text-align:center}
-#report .rhero b{display:block;font-size:72px;line-height:1;color:var(--acc)}
-#report .rhero span{color:var(--mute);font-size:18px}
-#report .rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-#report .rtile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
-#report .rtile small,#report .rtile span{color:var(--mute);font-size:13px;overflow-wrap:anywhere}
-#report .rtile b{font-size:20px}
-#report .rrows{margin:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 14px}
-#report .rrows>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
-#report .rrows>div:last-child{border:0}
-#report dt{flex:0 0 120px;color:var(--mute);font-weight:400}
-#report dd{margin:0;min-width:0;overflow-wrap:anywhere}
-#report .yb{align-self:center}
+/* report tools: one centred card, laid out like a Google "file details" page */
+html.rptool.working .wr,html.rptool.working .gut,html.rptool.working #mbar,html.rptool.working .wl>:not(#list):not(#report),html.rptool.working:not(:has(.lk)) #list{display:none!important}
+html.rptool.working .wcols{display:block!important;height:auto!important}
+html.rptool.working .wl{display:block!important;width:100%!important;height:auto!important;max-height:none!important;overflow:visible!important}
+html.rptool.working #list{width:220px;margin:0 auto}
+#report{width:min(640px,100%);margin:0 auto;padding:16px 12px}
+#report .rcard{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+#report .rhead{display:flex;gap:16px;padding:16px;align-items:center;border-bottom:1px solid var(--line)}
+#report .rthumb{flex:0 0 96px;height:128px;border-radius:8px;overflow:hidden;background:var(--hover);display:grid;place-items:center}
+#report .rthumb canvas{max-width:100%;max-height:100%}
+#report .rmeta{min-width:0}
+#report .rmeta h2{font-size:18px;font-weight:600;line-height:1.4;margin:0 0 4px;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+#report .rmeta p{margin:0;color:var(--mute);font-size:14px}
+#report dl{margin:0;padding:4px 16px}
+#report .rr{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+#report .rr:last-child{border:0}
+#report dt{color:var(--mute);font-weight:400}
+#report dd{margin:0;text-align:right;font-weight:500;min-width:0;overflow-wrap:anywhere}
+#report dd small{display:block;color:var(--mute);font-weight:400}
+#report .ract{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
+#report .rbtn{height:36px;padding:0 16px;border:0;border-radius:18px;background:var(--hover);color:var(--fg);font:500 14px/36px inherit;font-family:inherit;cursor:pointer}
+#report .rbtn.fill{background:var(--acc);color:var(--on,#fff)}
 #report .rwait{text-align:center;color:var(--mute)}
+#why{margin:0 0 8px;font-size:13px;text-align:center;color:var(--mute)}#why:empty{display:none}
+#report .rthumb{border:1px solid var(--line)}
