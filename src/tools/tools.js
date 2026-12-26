@@ -36,7 +36,7 @@ function ranges(str,n,allowEmpty){
  return out;
 }
 async function load(file,opts){const {PDFDocument}=await PL();
- try{return await PDFDocument.load(await bytesOf(file),opts||{})}
+ try{return await PDFDocument.load(await bytesOf(file),{parseSpeed:5000,...(opts||{})})}
  catch(e){if(/encrypt/i.test(e.message))throw new Error(T('This PDF is password protected. Use the Unlock PDF tool first.','Este PDF tiene contraseña. Usa primero la herramienta Desbloquear PDF.'));throw new Error(T('This file could not be read as a PDF.','No se pudo leer este archivo como PDF.'))}}
 const DOCS=new WeakMap();
 async function openPdf(file,password){const pj=await PJ();const task=pj.getDocument({data:(await bytesOf(file)).slice(),password:password||undefined});
@@ -113,7 +113,7 @@ R.merge=async()=>{const{PDFDocument}=await PL();const out=await PDFDocument.crea
    let[pw,ph]=PAGES.A4;if(im.width>im.height)[pw,ph]=[ph,pw];const m=24,s=Math.min((pw-2*m)/im.width,(ph-2*m)/im.height),w=im.width*s,h=im.height*s,pg=out.addPage([pw,ph]);pg.drawImage(im,{x:(pw-w)/2,y:(ph-h)/2,width:w,height:h});rotPg(pg,f,0);progress(++i/files.length);continue}
   const src=await load(f),rm=PGX.get(f),idx=src.getPageIndices().filter(k=>!(rm&&rm.has(k)));if(idx.length)(await out.copyPages(src,idx)).forEach((p,q)=>{rotPg(p,f,idx[q]);out.addPage(p)});progress(++i/files.length)}
   if(!out.getPageCount())throw new Error(T('Every page was removed. Keep at least one page.','Se quitaron todas las páginas. Deja al menos una.'));
- return[{name:'merged.pdf',blob:pdfBlob(await out.save())}]};
+ return[{name:'merged.pdf',blob:pdfBlob(await out.save({objectsPerTick:5000}))}]};
 const PLr=(pg,r)=>PDFLib.degrees(((pg.getRotation().angle+r)%360+360)%360);
 const pgOf=i=>ST.pg.find(p=>p.i===i);
 const mkDoc=async(s,idx)=>{const{PDFDocument}=await PL();idx=idx.filter(i=>!(pgOf(i)&&pgOf(i).del));if(!idx.length)throw new Error(T('You cannot delete every page.','No puedes eliminar todas las páginas.'));const d=await PDFDocument.create();(await d.copyPages(s,idx)).forEach((p,k)=>{const r=pgOf(idx[k])&&pgOf(idx[k]).rot;if(r)p.setRotation(PLr(p,r));d.addPage(p)});return d};
@@ -121,44 +121,44 @@ const MM=2.83465;
 const rotPg=(p,f,k)=>{const m=PGR.get(f),r=((m&&m.get(k))||0)+(ROT.get(f)||0);if(r%360)p.setRotation(PDFLib.degrees(((p.getRotation().angle+r)%360+360)%360))};
 R.addpages=async()=>{const d=await load(files[0]);{const rm=PGX.get(files[0]);if(rm)[...rm].sort((a,b)=>b-a).forEach(k=>{if(d.getPageCount()>1&&k<d.getPageCount())d.removePage(k)})}const n0=d.getPageCount();let pos=get('where')==='start'?0:get('where')==='after'?Math.max(0,Math.min(n0,Math.round(+get('at')||0))):n0;
  for(let i=1;i<files.length;i++){const s=await load(files[i]);const rm=PGX.get(files[i]),idx=ranges(get('rng'),s.getPageCount(),true).filter(k=>!(rm&&rm.has(k)));(await d.copyPages(s,idx)).forEach((p,q)=>{rotPg(p,files[i],idx[q]);d.insertPage(pos++,p)});progress(i/(files.length-1))}
- return[{name:base(files[0])+'-added.pdf',blob:pdfBlob(await d.save())}]};
+ return[{name:base(files[0])+'-added.pdf',blob:pdfBlob(await d.save({objectsPerTick:5000}))}]};
 R.duplicate=async()=>{const s=await load(files[0]);const n=s.getPageCount();const chosen=ranges(get('rng'),n,true);const k=Math.max(1,Math.min(20,Math.round(+get('times')||2)));const sel=new Set(chosen),last=Math.max(...chosen),each=get('mode')!=='set',idx=[];
  for(let p=0;p<n;p++){if(!sel.has(p)){idx.push(p);continue}if(each)for(let i=0;i<k;i++)idx.push(p);else{idx.push(p);if(p===last)for(let i=1;i<k;i++)idx.push(...chosen)}}
  if(idx.length>3000)throw new Error(T('That would make too many pages.','Eso crearía demasiadas páginas.'));
- const d=await mkDoc(s,idx);return[{name:base(files[0])+'-copies.pdf',blob:pdfBlob(await d.save())}]};
+ const d=await mkDoc(s,idx);return[{name:base(files[0])+'-copies.pdf',blob:pdfBlob(await d.save({objectsPerTick:5000}))}]};
 R.nup=async()=>{const{PDFDocument,rgb}=await PL();const s=await load(files[0]);const d=await PDFDocument.create();const per=+get('per')||4;
  const L={2:[2,1,true],3:[3,1,true],4:[2,2,false],6:[3,2,true],8:[4,2,true],9:[3,3,false]}[per]||[2,2,false];const[cols,rows,land]=L;const sw=land?841.89:595.28,sh=land?595.28:841.89,m=18,gap=8;
  const emb=await d.embedPages(ST.pv?s.getPages().slice(0,per*2):s.getPages());const cw=(sw-2*m-gap*(cols-1))/cols,ch=(sh-2*m-gap*(rows-1))/rows;
  for(let i=0;i<emb.length;i+=per){const pg=d.addPage([sw,sh]);for(let k=0;k<per&&i+k<emb.length;k++){const e=emb[i+k],sc=Math.min(cw/e.width,ch/e.height),w=e.width*sc,h=e.height*sc;const c=k%cols,r=Math.floor(k/cols);
    const x=m+c*(cw+gap)+(cw-w)/2,y=sh-m-r*(ch+gap)-ch+(ch-h)/2;pg.drawPage(e,{x,y,width:w,height:h});if(get('border'))pg.drawRectangle({x,y,width:w,height:h,borderColor:rgb(.6,.6,.6),borderWidth:.5})}
   progress(Math.min(1,(i+per)/emb.length))}
- return[{name:base(files[0])+'-'+per+'up.pdf',blob:pdfBlob(await d.save())}]};
+ return[{name:base(files[0])+'-'+per+'up.pdf',blob:pdfBlob(await d.save({objectsPerTick:5000}))}]};
 R.resize=async()=>{const{PDFDocument}=await PL();const s=await load(files[0]);const d=await PDFDocument.create();const[a,b]=PAGES[get('to')]||PAGES.A4;const pgs=ST.pv?s.getPages().slice(0,2):s.getPages();const emb=await d.embedPages(pgs);
  emb.forEach((e,i)=>{const land=e.width>e.height;const tw=land?b:a,th=land?a:b;const sc=Math.min(tw/e.width,th/e.height),w=e.width*sc,h=e.height*sc;d.addPage([tw,th]).drawPage(e,{x:(tw-w)/2,y:(th-h)/2,width:w,height:h})});
- return[{name:base(files[0])+'-'+get('to')+'.pdf',blob:pdfBlob(await d.save())}]};
+ return[{name:base(files[0])+'-'+get('to')+'.pdf',blob:pdfBlob(await d.save({objectsPerTick:5000}))}]};
 R.margins=async()=>{const{PDFDocument}=await PL();const s=await load(files[0]);const d=await PDFDocument.create();const m=Math.max(0,Math.min(200,+get('mm')||0))*MM;if(!m)throw new Error(T('Enter a margin bigger than 0.','Escribe un margen mayor que 0.'));
  const emb=await d.embedPages(ST.pv?s.getPages().slice(0,2):s.getPages());emb.forEach(e=>d.addPage([e.width+2*m,e.height+2*m]).drawPage(e,{x:m,y:m}));
- return[{name:base(files[0])+'-margins.pdf',blob:pdfBlob(await d.save())}]};
+ return[{name:base(files[0])+'-margins.pdf',blob:pdfBlob(await d.save({objectsPerTick:5000}))}]};
 R.split=async()=>{const{PDFDocument}=await PL();const src=await load(files[0]);const sp=ST.pg.filter(p=>p.sel&&!p.del);const idx=sp.map(p=>p.i);if(!idx.length)throw new Error(T('Choose at least one page to extract.','Elige al menos una página para extraer.'));
- if(get('each')){const Z=await ZIP();const z=new Z();for(let k=0;k<idx.length;k++){const d=await PDFDocument.create();d.addPage((await d.copyPages(src,[idx[k]]))[0]);z.file(`${base(files[0])}-${idx[k]+1}.pdf`,await d.save());progress((k+1)/idx.length)}
+ if(get('each')){const Z=await ZIP();const z=new Z();for(let k=0;k<idx.length;k++){const d=await PDFDocument.create();d.addPage((await d.copyPages(src,[idx[k]]))[0]);z.file(`${base(files[0])}-${idx[k]+1}.pdf`,await d.save({objectsPerTick:5000}));progress((k+1)/idx.length)}
   return[{name:base(files[0])+'-pages.zip',blob:await z.generateAsync({type:'blob'})}]}
- const d=await PDFDocument.create();(await d.copyPages(src,idx)).forEach((p,k)=>{if(sp[k].rot)p.setRotation(PLr(p,sp[k].rot));d.addPage(p)});return[{name:base(files[0])+'-split.pdf',blob:pdfBlob(await d.save())}]};
+ const d=await PDFDocument.create();(await d.copyPages(src,idx)).forEach((p,k)=>{if(sp[k].rot)p.setRotation(PLr(p,sp[k].rot));d.addPage(p)});return[{name:base(files[0])+'-split.pdf',blob:pdfBlob(await d.save({objectsPerTick:5000}))}]};
 const moved=()=>ST.pg.some((p,k)=>p.i!==k);
-R.rotate=async()=>{if(!ST.pg.some(p=>p.rot%360||p.del)&&!moved())throw new Error(T('Rotate at least one page first.','Gira primero al menos una página.'));const s=await load(files[0]);const d=await mkDoc(s,ST.pg.map(p=>p.i));return[{name:base(files[0])+'-rotated.pdf',blob:pdfBlob(await d.save())}]};
-R.reorder=async()=>{const{PDFDocument}=await PL();const src=await load(files[0]);const d=await PDFDocument.create();const kp=ST.pg.filter(p=>!p.del);if(!kp.length)throw new Error(T('You cannot delete every page.','No puedes eliminar todas las páginas.'));(await d.copyPages(src,kp.map(p=>p.i))).forEach((p,k)=>{if(kp[k].rot)p.setRotation(PLr(p,kp[k].rot));d.addPage(p)});return[{name:base(files[0])+'-reordered.pdf',blob:pdfBlob(await d.save())}]};
-R.delete=async()=>{if(!ST.pg.some(p=>p.del)&&!moved())throw new Error(T('Click the pages you want to delete.','Haz clic en las páginas que quieres eliminar.'));const s=await load(files[0]);const d=await mkDoc(s,ST.pg.map(p=>p.i));return[{name:base(files[0])+'-edited.pdf',blob:pdfBlob(await d.save())}]};
+R.rotate=async()=>{if(!ST.pg.some(p=>p.rot%360||p.del)&&!moved())throw new Error(T('Rotate at least one page first.','Gira primero al menos una página.'));const s=await load(files[0]);const d=await mkDoc(s,ST.pg.map(p=>p.i));return[{name:base(files[0])+'-rotated.pdf',blob:pdfBlob(await d.save({objectsPerTick:5000}))}]};
+R.reorder=async()=>{const{PDFDocument}=await PL();const src=await load(files[0]);const d=await PDFDocument.create();const kp=ST.pg.filter(p=>!p.del);if(!kp.length)throw new Error(T('You cannot delete every page.','No puedes eliminar todas las páginas.'));(await d.copyPages(src,kp.map(p=>p.i))).forEach((p,k)=>{if(kp[k].rot)p.setRotation(PLr(p,kp[k].rot));d.addPage(p)});return[{name:base(files[0])+'-reordered.pdf',blob:pdfBlob(await d.save({objectsPerTick:5000}))}]};
+R.delete=async()=>{if(!ST.pg.some(p=>p.del)&&!moved())throw new Error(T('Click the pages you want to delete.','Haz clic en las páginas que quieres eliminar.'));const s=await load(files[0]);const d=await mkDoc(s,ST.pg.map(p=>p.i));return[{name:base(files[0])+'-edited.pdf',blob:pdfBlob(await d.save({objectsPerTick:5000}))}]};
 R.numbers=async()=>{const{StandardFonts,rgb}=await PL();const d=await load(files[0]);const f=await d.embedFont(StandardFonts.Helvetica);const pos=get('pos'),fmt=get('fmt'),st=+get('start')||1,N=d.getPageCount();
  d.getPages().forEach((p,i)=>{const{width:w,height:h}=p.getSize();const s=fmt==='of'?`${i+st} ${T('of','de')} ${N+st-1}`:String(i+st);const tw=f.widthOfTextAtSize(s,11);
   const x=pos.endsWith('c')?(w-tw)/2:pos.endsWith('r')?w-tw-36:36,y=pos.startsWith('b')?28:h-38;p.drawText(s,{x,y,size:11,font:f,color:rgb(.2,.2,.2)})});
- return[{name:base(files[0])+'-numbered.pdf',blob:pdfBlob(await d.save())}]};
+ return[{name:base(files[0])+'-numbered.pdf',blob:pdfBlob(await d.save({objectsPerTick:5000}))}]};
 R.watermark=async()=>{const{StandardFonts,rgb,degrees}=await PL();const d=await load(files[0]);const f=await d.embedFont(StandardFonts.HelveticaBold);const txt=get('text').trim();if(!txt)throw new Error(T('Write the watermark text.','Escribe el texto de la marca de agua.'));
  const size=+get('size')||60,op=+get('op'),ang=+get('angle');const clean=[...txt].filter(c=>{try{f.encodeText(c);return true}catch(e){return false}}).join('')||'*';
  d.getPages().forEach(p=>{const{width:w,height:h}=p.getSize();const tw=f.widthOfTextAtSize(clean,size),r=ang*Math.PI/180;
   const cx=ST.wm.cx*w,cy=(1-ST.wm.cy)*h,x=cx-(tw/2)*Math.cos(r)+(size/3)*Math.sin(r),y=cy-(tw/2)*Math.sin(r)-(size/3)*Math.cos(r);p.drawText(clean,{x,y,size,font:f,color:rgb(.45,.45,.5),opacity:op,rotate:degrees(ang)})});
- return[{name:base(files[0])+'-watermark.pdf',blob:pdfBlob(await d.save())}]};
+ return[{name:base(files[0])+'-watermark.pdf',blob:pdfBlob(await d.save({objectsPerTick:5000}))}]};
 R.crop=async()=>{const d=await load(files[0]);const k=72/25.4,t=+get('t')*k,r=+get('r')*k,b=+get('b')*k,l=+get('l')*k;
  d.getPages().forEach(p=>{const{x,y,width:w,height:h}=p.getMediaBox();if(w-l-r<20||h-t-b<20)throw new Error(T('The margins are too large for this page.','Los márgenes son demasiado grandes para esta página.'));p.setCropBox(x+l,y+b,w-l-r,h-t-b)});
- return[{name:base(files[0])+'-cropped.pdf',blob:pdfBlob(await d.save())}]};
+ return[{name:base(files[0])+'-cropped.pdf',blob:pdfBlob(await d.save({objectsPerTick:5000}))}]};
 async function rasterPdf(file,scale,type,q,grey){const{PDFDocument}=await PL();const doc=await pjDoc(file);
  const jpgs=await mapPool(doc.numPages,CORES,async i=>{const{c,ctx,w,h}=await renderPage(doc,i+1,scale);
   if(grey){const im=ctx.getImageData(0,0,c.width,c.height),px=im.data;for(let k=0;k<px.length;k+=4){const g=(px[k]*77+px[k+1]*150+px[k+2]*29)>>8;px[k]=px[k+1]=px[k+2]=g}ctx.putImageData(im,0,0)}
@@ -171,9 +171,9 @@ R.compress=async()=>{const mode=get('mode');const orig=files[0].size;let bytes;
  if(bytes.length>=orig)return[{name:base(files[0])+'-compressed.pdf',blob:pdfBlob(bytes),note:T('This file was already small, so the result is not smaller. Try a stronger level.','Este archivo ya era liviano, así que no se redujo. Prueba un nivel más fuerte.')}];
  return[{name:base(files[0])+'-compressed.pdf',blob:pdfBlob(bytes),note:`${mb(orig)} → ${mb(bytes.length)} (−${Math.round((1-bytes.length/orig)*100)}%)`}]};
 R.grey=async()=>[{name:base(files[0])+'-grey.pdf',blob:pdfBlob(await rasterPdf(files[0],1.6,'jpeg',.85,true)),note:T('Pages are converted to images, so the text can no longer be selected.','Las páginas pasan a imagen, así que el texto ya no se puede seleccionar.')}];
-R.flatten=async()=>{const d=await load(files[0]);const form=d.getForm();const n=form.getFields().length;form.flatten();return[{name:base(files[0])+'-flat.pdf',blob:pdfBlob(await d.save()),note:n?T(`${n} form fields flattened.`,`${n} campos de formulario aplanados.`):T('This file had no form fields.','Este archivo no tenía campos de formulario.')}]};
+R.flatten=async()=>{const d=await load(files[0]);const form=d.getForm();const n=form.getFields().length;form.flatten();return[{name:base(files[0])+'-flat.pdf',blob:pdfBlob(await d.save({objectsPerTick:5000})),note:n?T(`${n} form fields flattened.`,`${n} campos de formulario aplanados.`):T('This file had no form fields.','Este archivo no tenía campos de formulario.')}]};
 R.meta=async()=>{const{PDFDocument}=await PL();const d=await load(files[0],{updateMetadata:false});d.setTitle('');d.setAuthor('');d.setSubject('');d.setKeywords([]);d.setCreator('');d.setProducer('');
- return[{name:base(files[0])+'-clean.pdf',blob:pdfBlob(await d.save()),note:T('Title, author, subject, keywords, creator and producer were cleared.','Se borraron título, autor, asunto, palabras clave, creador y productor.')}]};
+ return[{name:base(files[0])+'-clean.pdf',blob:pdfBlob(await d.save({objectsPerTick:5000})),note:T('Title, author, subject, keywords, creator and producer were cleared.','Se borraron título, autor, asunto, palabras clave, creador y productor.')}]};
 async function bitmapJpg(file){const bm=await createImageBitmap(file,{imageOrientation:'from-image'});const c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0);bm.close();const b=await toBlob(c,'image/jpeg',.92);c.width=c.height=0;return new Uint8Array(await b.arrayBuffer())}
 const ROT=new WeakMap();
 async function imgs2pdf(png){const{PDFDocument}=await PL();const d=await PDFDocument.create();const sz=get('size');let i=0;
@@ -181,7 +181,7 @@ async function imgs2pdf(png){const{PDFDocument}=await PL();const d=await PDFDocu
   if(sz==='img'){d.addPage([im.width,im.height]).drawImage(im,{x:0,y:0,width:im.width,height:im.height})}
   else{let[pw,ph]=PAGES[sz];if(im.width>im.height)[pw,ph]=[ph,pw];const m=24,s=Math.min((pw-2*m)/im.width,(ph-2*m)/im.height),w=im.width*s,h=im.height*s;d.addPage([pw,ph]).drawImage(im,{x:(pw-w)/2,y:(ph-h)/2,width:w,height:h})}
   progress(++i/files.length)}
- return[{name:'images.pdf',blob:pdfBlob(await d.save())}]}
+ return[{name:'images.pdf',blob:pdfBlob(await d.save({objectsPerTick:5000}))}]}
 R.jpg2pdf=()=>imgs2pdf(false);R.png2pdf=()=>imgs2pdf(true);
 R.pdf2jpg=async()=>{const doc=await pjDoc(files[0]),sc=+get('q');
  const out=await mapPool(doc.numPages,CORES,async i=>{const{c}=await renderPage(doc,i+1,sc);const blob=await toBlob(c,'image/jpeg',.92);c.width=c.height=0;return{name:`${base(files[0])}-${i+1}.jpg`,blob}});
@@ -200,7 +200,7 @@ R.txt2pdf=async()=>{const{PDFDocument,StandardFonts,rgb}=await PL();const d=awai
  for(const raw of text.split('\n')){const line=safe(raw);if(!line){put('');continue}let cur='';
   for(const word of line.split(' ')){const t=cur?cur+' '+word:word;if(f.widthOfTextAtSize(t,size)<=maxW)cur=t;else{if(cur)put(cur);let w=word;while(f.widthOfTextAtSize(w,size)>maxW){let k=w.length;while(k>1&&f.widthOfTextAtSize(w.slice(0,k),size)>maxW)k--;put(w.slice(0,k));w=w.slice(k)}cur=w}}
   put(cur)}
- return[{name:base(files[0])+'.pdf',blob:pdfBlob(await d.save())}]};
+ return[{name:base(files[0])+'.pdf',blob:pdfBlob(await d.save({objectsPerTick:5000}))}]};
 async function qpdf(){const m=await import(__u('vendor/qpdf/qpdf.mjs'));return m.default({locateFile:()=>__u('vendor/qpdf/qpdf.wasm'),print:()=>{},printErr:()=>{}})}
 R.lock=async()=>{const p=get('pw'),p2=get('pw2');if(p.length<1)throw new Error(T('Write a password.','Escribe una contraseña.'));if(p!==p2)throw new Error(T('The passwords do not match.','Las contraseñas no coinciden.'));
  const q=await qpdf();q.FS.writeFile('/in.pdf',await bytesOf(files[0]));try{q.callMain(['--encrypt',p,p,'256','--','/in.pdf','/out.pdf'])}catch(e){}
@@ -212,13 +212,13 @@ R.unlock=async()=>{const p=get('pw');const q=await qpdf();q.FS.writeFile('/in.pd
  return[{name:base(files[0])+'-unlocked.pdf',blob:pdfBlob(out)}]};
 R.sign=async()=>{const sg=ST.sig;if(!sg)throw new Error(T('Draw your signature first.','Dibuja primero tu firma.'));
  const d=await load(files[0]);const n=d.getPageCount();const pi=ST.bp.page;const png=await d.embedPng(new Uint8Array(await (await fetch(sg.url)).arrayBuffer()));const pg=d.getPage(pi),{width:W,height:H}=pg.getSize();
- const w=sg.w*W,h=w*sg.ar;pg.drawImage(png,{x:sg.x*W,y:H-sg.y*H-h,width:w,height:h});return[{name:base(files[0])+'-signed.pdf',blob:pdfBlob(await d.save())}]};
-R.reverse=async()=>{const s=await load(files[0]);const d=await mkDoc(s,ST.pg.map(p=>p.i));return[{name:base(files[0])+'-reversed.pdf',blob:pdfBlob(await d.save())}]};
+ const w=sg.w*W,h=w*sg.ar;pg.drawImage(png,{x:sg.x*W,y:H-sg.y*H-h,width:w,height:h});return[{name:base(files[0])+'-signed.pdf',blob:pdfBlob(await d.save({objectsPerTick:5000}))}]};
+R.reverse=async()=>{const s=await load(files[0]);const d=await mkDoc(s,ST.pg.map(p=>p.i));return[{name:base(files[0])+'-reversed.pdf',blob:pdfBlob(await d.save({objectsPerTick:5000}))}]};
 R.blank=async()=>{const d=await load(files[0]);const n=d.getPageCount(),after=Math.max(0,Math.min(n,ST.slot)),k=Math.max(1,Math.min(50,+get('n')||1));
- const ref=d.getPage(Math.min(Math.max(after-1,0),n-1)).getSize();ST.pg.filter(p=>p.rot%360).forEach(p=>{const pg=d.getPage(p.i);pg.setRotation(PDFLib.degrees(((pg.getRotation().angle+p.rot)%360+360)%360))});let af=after;const dl=ST.pg.filter(p=>p.del).map(p=>p.i).sort((a,b)=>b-a);if(dl.length>=n)throw new Error(T('You cannot delete every page.','No puedes eliminar todas las páginas.'));for(let i=0;i<k;i++)d.insertPage(after+i,[ref.width,ref.height]);dl.forEach(i=>{d.removePage(i<after?i:i+k);if(i<after)af--});return[{name:base(files[0])+'-blank.pdf',blob:pdfBlob(await d.save())}]};
+ const ref=d.getPage(Math.min(Math.max(after-1,0),n-1)).getSize();ST.pg.filter(p=>p.rot%360).forEach(p=>{const pg=d.getPage(p.i);pg.setRotation(PDFLib.degrees(((pg.getRotation().angle+p.rot)%360+360)%360))});let af=after;const dl=ST.pg.filter(p=>p.del).map(p=>p.i).sort((a,b)=>b-a);if(dl.length>=n)throw new Error(T('You cannot delete every page.','No puedes eliminar todas las páginas.'));for(let i=0;i<k;i++)d.insertPage(after+i,[ref.width,ref.height]);dl.forEach(i=>{d.removePage(i<after?i:i+k);if(i<after)af--});return[{name:base(files[0])+'-blank.pdf',blob:pdfBlob(await d.save({objectsPerTick:5000}))}]};
 R.oddeven=async()=>{const{PDFDocument}=await PL();const s=await load(files[0]);const keep=ST.pg.map(p=>p.i).filter(i=>get('which')==='odd'?i%2===0:i%2===1);if(!keep.length)throw new Error(T('There are no pages of that kind in this file.','No hay páginas de ese tipo en este archivo.'));
- const d=await mkDoc(s,keep);return[{name:base(files[0])+'-'+get('which')+'.pdf',blob:pdfBlob(await d.save())}]};
-R.first=async()=>{const{PDFDocument}=await PL();const s=await load(files[0]);const d=await mkDoc(s,[ST.pg[0].i]);return[{name:base(files[0])+'-page1.pdf',blob:pdfBlob(await d.save())}]};
+ const d=await mkDoc(s,keep);return[{name:base(files[0])+'-'+get('which')+'.pdf',blob:pdfBlob(await d.save({objectsPerTick:5000}))}]};
+R.first=async()=>{const{PDFDocument}=await PL();const s=await load(files[0]);const d=await mkDoc(s,[ST.pg[0].i]);return[{name:base(files[0])+'-page1.pdf',blob:pdfBlob(await d.save({objectsPerTick:5000}))}]};
 R.count=async()=>{const d=await load(files[0]);return{info:[[T('File','Archivo'),files[0].name],[T('Pages','Páginas'),d.getPageCount()],[T('Size','Tamaño'),mb(files[0].size)]]}};
 R.info=async()=>{const d=await load(files[0],{updateMetadata:false});const dt=x=>x?x.toLocaleString(ES?'es-CO':undefined):'-';const kw=d.getKeywords();
  return{info:[[T('File','Archivo'),files[0].name],[T('Title','Título'),d.getTitle()||'-'],[T('Author','Autor'),d.getAuthor()||'-'],[T('Subject','Asunto'),d.getSubject()||'-'],[T('Keywords','Palabras clave'),kw||'-'],[T('Created with','Creado con'),d.getCreator()||'-'],[T('Producer','Productor'),d.getProducer()||'-'],[T('Created','Creado'),dt(d.getCreationDate())],[T('Modified','Modificado'),dt(d.getModificationDate())],[T('Pages','Páginas'),d.getPageCount()],[T('Size','Tamaño'),mb(files[0].size)]]}};
