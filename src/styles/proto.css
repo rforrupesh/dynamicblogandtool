@@ -757,8 +757,7 @@ html body .side-link.on :is(span,svg,i){color:inherit}
 
 
 #foot .fbig{position:relative;overflow:hidden}
-#foot .fbig canvas.water{display:block;width:100%;aspect-ratio:1000/200;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
-#foot .fbig canvas.water.held{cursor:grabbing}
+#foot .fbig canvas.water{display:block;width:100%;aspect-ratio:1000/200;touch-action:pan-y;cursor:pointer;-webkit-user-select:none;user-select:none}
 #foot .fbig.gl>svg{display:none}
 
 a{color:inherit;text-decoration:none}a.btn{text-decoration:none}.sp-body p a,.sp-body li a{color:var(--acc);text-decoration:underline}.sp-body .btn{color:#fff;text-decoration:none}
