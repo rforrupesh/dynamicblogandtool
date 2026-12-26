@@ -80,7 +80,6 @@ const footCols = [['merge','split','compress','rotate']];
 <button class={'grp' + (cur ? ' cur' : '')} data-grp={g} aria-expanded={isOpen} title={gname(g)}><b class="gi" set:html={cur && GFILL[g] ? GFILL[g] : GI[g]}></b><span>{gname(g)}</span><i set:html={chev}></i></button>
 <div class="items">{tools.filter(x => x.group === g).map(x => <a class={'side-link' + (active===x.id?' on':'')} href={path(lang,`tools/${x.id}/`)} data-go={x.id} title={tl(x,lang).n}><Fragment set:html={icon(x.id)} /><span>{tl(x,lang).n}</span></a>)}</div>
 </div>)})}
-<a class="side-link yt" href="https://www.youtube.com/" target="_blank" rel="noopener"><Fragment set:html={I.youtube} /><span>YouTube</span></a>
 </aside>
 <main id="main" tabindex="-1"><slot /></main>
 <footer id="foot">
