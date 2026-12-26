@@ -130,3 +130,10 @@ const ai=$('#ai');if(ai)ai.addEventListener('submit',e=>{e.preventDefault();cons
 /* footer end reached: show the "back to top" text next to its icon */
 (()=>{const end=document.querySelector('#foot .fend');if(!end||!window.IntersectionObserver)return;
 new IntersectionObserver(es=>{for(const b of document.querySelectorAll('#totop,#fab'))b.classList.toggle('atend',es[es.length-1].isIntersecting)},{threshold:.6}).observe(end)})();
+
+/* footer panel colour follows the logo: read the main colour of the logo image */
+(()=>{const foot=document.querySelector('#foot'),img=document.querySelector('.logo-mark');if(!foot||!img)return;
+const pick=()=>{try{const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.drawImage(img,0,0,32,32);const d=x.getImageData(0,0,32,32).data;let r=0,g=0,b=0,n=0;
+ for(let i=0;i<d.length;i+=4){const hi=Math.max(d[i],d[i+1],d[i+2]),lo=Math.min(d[i],d[i+1],d[i+2]);if(d[i+3]<200||hi-lo<60)continue;const w=hi-lo;r+=d[i]*w;g+=d[i+1]*w;b+=d[i+2]*w;n+=w}
+ if(n)foot.style.setProperty('--logo',`rgb(${Math.round(r/n)},${Math.round(g/n)},${Math.round(b/n)})`)}catch(e){}};
+img.complete&&img.naturalWidth?pick():img.addEventListener('load',pick,{once:true})})();

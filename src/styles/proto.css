@@ -1386,7 +1386,7 @@ html.rptool.working #list{width:220px;margin:0 auto}
 #report .rthumb{border:1px solid var(--line)}
 
 /* brand panel: black to red-orange gradient behind a white wordmark */
-#foot .fbig{margin:20px 24px 16px;padding:2% 1%;border-radius:20px;color:#fff;background:linear-gradient(90deg,#0c0a09 0%,#4a1006 20%,#f52205 42%,#ff8a3d 55%,#f52205 68%,#4a1006 84%,#0c0a09 100%) 0 0/200% 100% repeat;animation:fbflow 9s linear infinite}
+#foot .fbig{margin:20px 24px 16px;padding:2% 1%;border-radius:20px;color:#fff;background:linear-gradient(90deg,color-mix(in srgb,var(--logo,#e50914) 12%,#000) 0%,color-mix(in srgb,var(--logo,#e50914) 36%,#000) 20%,var(--logo,#e50914) 42%,color-mix(in srgb,var(--logo,#e50914) 76%,#fff) 55%,var(--logo,#e50914) 68%,color-mix(in srgb,var(--logo,#e50914) 36%,#000) 84%,color-mix(in srgb,var(--logo,#e50914) 12%,#000) 100%) 0 0/200% 100% repeat;animation:fbflow 9s linear infinite}
 #foot .fbig>svg{margin-block:3%}
 @media(max-width:960px){#foot .fbig{margin-inline:12px;border-radius:14px}}
 @keyframes fbflow{to{background-position:200% 0}}
