@@ -126,3 +126,7 @@ const ai=$('#ai');if(ai)ai.addEventListener('submit',e=>{e.preventDefault();cons
   addEventListener('scroll',()=>{if(!wait){wait=true;requestAnimationFrame(spy)}},{capture:true,passive:true});
   spy();
 })();
+
+/* footer end reached: show the "back to top" text next to its icon */
+(()=>{const end=document.querySelector('#foot .fend');if(!end||!window.IntersectionObserver)return;
+new IntersectionObserver(es=>{for(const b of document.querySelectorAll('#totop,#fab'))b.classList.toggle('atend',es[es.length-1].isIntersecting)},{threshold:.6}).observe(end)})();

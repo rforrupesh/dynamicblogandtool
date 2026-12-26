@@ -1391,3 +1391,10 @@ html.rptool.working #list{width:220px;margin:0 auto}
 @media(max-width:960px){#foot .fbig{margin-inline:12px;border-radius:14px}}
 @keyframes fbflow{to{background-position:200% 0}}
 @media(prefers-reduced-motion:reduce){#foot .fbig{animation:none}}
+
+/* back to top: text open at the page end */
+#foot #totop.atend span{max-width:220px;margin-left:8px}
+#foot #totop.atend{padding:0 16px}
+#fab.atend span{max-width:220px;margin-left:8px}
+#fab.atend{padding:0 16px}
+@media(max-width:720px){html body #foot .fend{padding-bottom:76px}}
