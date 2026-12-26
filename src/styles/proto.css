@@ -1360,3 +1360,20 @@ html:has(#locked) #status{display:none}
 .proc[data-state=done] .pact .yb{flex:1;justify-content:center}
 .opts details.adv>summary{cursor:pointer;font-weight:600;font-size:14px;padding:6px 0;user-select:none}
 .opts details.adv>.orow{margin-top:10px}
+/* report tools: answer on the board, no run button */
+html.rptool #run,html.rptool div:has(>#run){display:none!important}
+#report{width:min(640px,100%);margin:16px auto;display:flex;flex-direction:column;gap:12px}
+#report .rhero{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;text-align:center}
+#report .rhero b{display:block;font-size:72px;line-height:1;color:var(--acc)}
+#report .rhero span{color:var(--mute);font-size:18px}
+#report .rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+#report .rtile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+#report .rtile small,#report .rtile span{color:var(--mute);font-size:13px;overflow-wrap:anywhere}
+#report .rtile b{font-size:20px}
+#report .rrows{margin:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 14px}
+#report .rrows>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+#report .rrows>div:last-child{border:0}
+#report dt{flex:0 0 120px;color:var(--mute);font-weight:400}
+#report dd{margin:0;min-width:0;overflow-wrap:anywhere}
+#report .yb{align-self:center}
+#report .rwait{text-align:center;color:var(--mute)}

@@ -380,7 +380,39 @@ function imgZoom(f){const o=document.createElement('div');o.className='zv';o.inn
  st.addEventListener('wheel',e=>{e.preventDefault();set(Z*Math.exp(-e.deltaY*.0016))},{passive:false});st.addEventListener('dblclick',()=>{if(Z>1.2){Z=1;px=py=0;place()}else set(2.5)});
  let dn=null,mv=false,sx=0,sy=0;st.addEventListener('pointerdown',e=>{st.setPointerCapture(e.pointerId);dn={x:e.clientX,y:e.clientY};sx=e.clientX;sy=e.clientY;mv=false});st.addEventListener('pointermove',e=>{if(!dn)return;const dx=e.clientX-dn.x,dy=e.clientY-dn.y;if(Math.abs(dx)+Math.abs(dy)>2)mv=true;dn={x:e.clientX,y:e.clientY};if(Z>1){px+=dx;py+=dy;place()}});st.addEventListener('pointerup',e=>{const dx=e.clientX-sx;if(dn&&Z<=1&&Math.abs(dx)>50&&Math.abs(dx)>Math.abs(e.clientY-sy)*1.5)go(dx<0?1:-1);dn=null;setTimeout(()=>{mv=false},0)})}
 const isImg=f=>/\.(jpe?g|png)$/i.test(f.name);
-const list=(quiet)=>{lockNote();const box=$('#list');box.innerHTML='';const multi=MULTI.includes(ID);
+/* ---------- report tools (count / info / page size): the answer appears as soon as the file is added ---------- */
+const REPORT=['count','info','pagesize'].includes(ID);
+let rpTok=0;
+async function report(){const my=++rpTok;let box=$('#report');const f=files[0];if(!f){if(box)box.remove();return}
+ if(!box){box=document.createElement('div');box.id='report';box.setAttribute('aria-live','polite');$('#list').after(box)}
+ box.innerHTML=`<p class="rwait">${T('Reading your file…','Leyendo tu archivo…')}</p>`;
+ try{if(await isLocked(f)){if(my===rpTok)box.remove();return}
+  const d=await load(f,{updateMetadata:false});if(my!==rpTok)return;const pages=d.getPages(),n=pages.length;
+  const groups={};pages.forEach((p,i)=>{let{width:w,height:h}=p.getSize();if(p.getRotation().angle%180)[w,h]=[h,w];const k=Math.round(w)+'x'+Math.round(h);(groups[k]=groups[k]||{w,h,pages:[]}).pages.push(i+1)});
+  const G=Object.values(groups).sort((a,b)=>b.pages.length-a.pages.length);
+  const name=g=>sizeName(g.w,g.h)||T('Custom','Personalizado'),dim=g=>`${Math.round(g.w/72*25.4)} × ${Math.round(g.h/72*25.4)} mm`,way=g=>g.w>g.h?T('Landscape','Horizontal'):T('Portrait','Vertical');
+  const runs=a=>{const r=[];a.forEach(x=>{const l=r[r.length-1];if(l&&x===l[1]+1)l[1]=x;else r.push([x,x])});return r.map(([x,y])=>x===y?x:x+'-'+y).join(', ')};
+  const tile=(l,v,sub)=>`<div class="rtile"><small>${l}</small><b>${esc(v)}</b>${sub?`<span>${esc(sub)}</span>`:''}</div>`;
+  const rows=a=>`<dl class="rrows">${a.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
+  let html='',copy='';
+  if(ID==='count'){const port=pages.length-G.filter(g=>g.w>g.h).reduce((a,g)=>a+g.pages.length,0);
+   html=`<div class="rhero"><b>${n}</b><span>${T(n===1?'page':'pages',n===1?'página':'páginas')}</span></div><div class="rgrid">`+
+    tile(T('File size','Tamaño del archivo'),mb(f.size),`≈ ${mb(f.size/n)} ${T('per page','por página')}`)+
+    tile(T('Paper size','Tamaño de papel'),G.length>1?T('Mixed','Mixto'):name(G[0]),G.length>1?`${G.length} ${T('different sizes','tamaños distintos')}`:dim(G[0]))+
+    tile(T('Orientation','Orientación'),port===n?T('Portrait','Vertical'):!port?T('Landscape','Horizontal'):T('Mixed','Mixta'),port&&port<n?`${port} + ${n-port}`:'')+
+    tile(T('Two-sided printing','Impresión a doble cara'),`${Math.ceil(n/2)} ${T('sheets','hojas')}`)+`</div>`;
+   copy=`${f.name}: ${n} ${T('pages','páginas')}, ${mb(f.size)}`}
+  else if(ID==='pagesize'){html=`<div class="rgrid">${G.map(g=>tile(way(g),name(g),`${dim(g)} · ${g.pages.length} ${T('pages','páginas')}: ${runs(g.pages)}`)).join('')}</div>`;
+   copy=G.map(g=>`${name(g)} (${dim(g)}): ${runs(g.pages)}`).join('\n')}
+  else{const dt=x=>x?x.toLocaleString(ES?'es-CO':undefined):'-';
+   const a=[[T('Title','Título'),d.getTitle()||'-'],[T('Author','Autor'),d.getAuthor()||'-'],[T('Subject','Asunto'),d.getSubject()||'-'],[T('Keywords','Palabras clave'),d.getKeywords()||'-'],[T('Created with','Creado con'),d.getCreator()||'-'],[T('Producer','Productor'),d.getProducer()||'-'],[T('Created','Creado'),dt(d.getCreationDate())],[T('Modified','Modificado'),dt(d.getModificationDate())]];
+   html=`<div class="rgrid">`+tile(T('Pages','Páginas'),n)+tile(T('File size','Tamaño'),mb(f.size))+tile(T('Paper size','Tamaño de papel'),G.length>1?T('Mixed','Mixto'):name(G[0]))+`</div>`+rows(a);
+   copy=a.map(([k,v])=>k+': '+v).join('\n')}
+  box.innerHTML=html+`<button type="button" class="yb pri" id="rcopy">${T('Copy result','Copiar resultado')}</button>`;
+  const b=box.querySelector('#rcopy');b.onclick=()=>navigator.clipboard.writeText(copy).then(()=>b.textContent=T('Copied ✓','Copiado ✓'),()=>b.textContent=T('Could not copy','No se pudo copiar'))}
+ catch(e){if(my===rpTok)box.innerHTML=`<p class="rwait">${esc(e.message||String(e))}</p>`}}
+if(REPORT)document.documentElement.classList.add('rptool');
+const list=(quiet)=>{lockNote();if(REPORT)report();const box=$('#list');box.innerHTML='';const multi=MULTI.includes(ID);
  if(!PVT){box.classList.add('thgrid');box.classList.remove('board');
   files.forEach((f,i)=>{const r=document.createElement('div');r.className='th';r.dataset.idx=i;
    r.innerHTML=`<div class="thbox"></div><div class="ov"><button type="button" class="ob" data-rm aria-label="${T('Remove','Quitar')}"><svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/><path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"/></svg></button>${(isImg(f)||ID==='merge'||ID==='addpages')?`<button type="button" class="ob" data-rot aria-label="${T('Rotate','Girar')}"><svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2z"/><path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466"/></svg></button>`:''}${false?'':`<button type="button" class="ob" data-z aria-label="${T('Zoom page','Ampliar página')}"><svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M6.5 12a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11M13 6.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0"/><path d="M10.344 11.742q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1 6.5 6.5 0 0 1-1.398 1.4z"/><path fill-rule="evenodd" d="M6.5 3a.5.5 0 0 1 .5.5V6h2.5a.5.5 0 0 1 0 1H7v2.5a.5.5 0 0 1-1 0V7H3.5a.5.5 0 0 1 0-1H6V3.5a.5.5 0 0 1 .5-.5"/></svg></button>`}</div><div class="thbar">${multi&&files.length>1?'<span class="grip" title="'+T('Drag to reorder','Arrastra para ordenar')+'">⠿</span>':''}<span class="pl fnm" title="${esc(f.name)}"></span></div>`;
